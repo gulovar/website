@@ -51,20 +51,24 @@ function Privacy() {
         </div>
         <div>
           <p>
-            Every investigation, every discovery and every defense begins with a question that is not
-            ready to be shared. Today, that question often goes through a frontier AI lab, which can
-            store it, judge it too sensitive, and refuse to answer. As these companies tighten their
-            safeguards, legitimate work is blocked too.
+            We built Gulovar for people who care about privacy, even a little, and who want to do their
+            work without being held back.
           </p>
           <p>
-            We believe you should be able to ask yours without anyone keeping a copy. So we do not ask
-            who you are, and we do not save what you write. When you are ready to share your work, that
-            decision is yours.
+            AI models have become part of how many of us think and work. But most of them come with
+            conditions. Your questions may be stored, and some subjects are refused even when you have a
+            good reason to ask. If you work in security, biology or cryptography, you have probably run
+            into this.
           </p>
           <p>
-            We built Gulovar for investigative journalists, vulnerability researchers, molecular
-            biologists, defense lawyers, human rights investigators, psychiatrists and diplomats, and for
-            everyone who cares even a little about privacy.
+            We think you should be able to use a good model without explaining yourself, and without
+            someone keeping a copy. So we do not ask who you are, and we do not save what you write.
+          </p>
+          <p>
+            Gulovar is for anyone who wants to think something through in private. You might be a
+            researcher, a biologist, a cryptographer, a journalist or a lawyer, or you might be a
+            student, a writer, or someone with a question you would rather keep to yourself. You do not
+            need a special reason to want privacy.
           </p>
         </div>
       </div>
@@ -74,38 +78,31 @@ function Privacy() {
 
 function ConfidentialComputing() {
   return (
-    <section className="dark block" id="confidential-computing">
+    <section className="dark block mission" id="confidential-computing">
       <div className="wrap split">
         <div>
           <h2>Confidential computing</h2>
-          <p>
-            An encrypted connection protects your question on its way to us. Confidential computing is
-            how we plan to protect it while the model works on an answer.
-          </p>
           <Link className="textlink" to="/docs/confidential-computing">
             How the design works <ArrowRight size={17} />
           </Link>
         </div>
-        <div className="principles">
-          <h3>What do you get out of it?</h3>
+        <div>
           <p>
-            An extra layer of protection while the model works on your question. Servers usually keep the
-            data they’re working on unencrypted in memory. With confidential computing, the processor
-            encrypts that memory. The data center operator, our own staff, or an intruder on the physical
-            server would only see encrypted data.
+            Not saving your question is the first step. The model still has to read it, and while it
+            does, the question is in our server's memory. We do not want to be able to see it there
+            either.
           </p>
-          <h3>Who can still read your question?</h3>
           <p>
-            Our software, because it has to read your question to answer it. In our design, the question
-            stays encrypted until it’s inside the protected part of the server, where the model runs. The
-            processor feature that protects it is called AMD SEV-SNP.
+            That is why we are building Gulovar on confidential computing. In our design, your question
+            stays encrypted until it reaches a protected part of the server, and the processor encrypts
+            the memory it is kept in. This is meant to keep out the data center, and us.
           </p>
-          <h3>Where does that protection end?</h3>
           <p>
-            At the software inside. A breach there could expose questions while they’re being answered.
-            You also have to trust the maker of the processor, and trust us to run the software we
-            describe, because we don’t yet give you a way to verify it. Graphics processors (GPUs) have
-            their own memory, which AMD SEV-SNP doesn’t cover.
+            We are still working on it. The graphics card has its own memory, which needs separate
+            protection. Someone with physical access to the server and the right equipment may still get
+            in. And for now, you have to trust that we run the software we say we run. We want your own
+            computer to be able to check that before it sends anything. Until it can, we will say so
+            here.
           </p>
         </div>
       </div>
