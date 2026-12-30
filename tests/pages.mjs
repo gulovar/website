@@ -11,6 +11,9 @@ const files = (await readdir(root, { recursive: true, withFileTypes: true }))
 const sitemap = await readFile(root + 'sitemap.xml', 'utf8')
 const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => new URL(m[1]))
 assert.equal(urls.length, files.filter((f) => f.endsWith('index.html')).length)
+assert.ok(!files.includes('privacy/index.html'))
+const html = await readFile(root + 'index.html', 'utf8')
+const walletOrigin = html.match(/connect-src (https:\/\/[^;]+);/)?.[1]
 const titles = new Set()
 const descriptions = new Set()
 for (const file of files) {
@@ -20,11 +23,11 @@ for (const file of files) {
   )
   if (!/\.(?:js|html)$/.test(file)) continue
   const source = await readFile(root + file, 'utf8')
-  assert.doesNotMatch(
-    source,
-    /\/api\/|\/Users\/|gulovar\.mjs|\[legal name not set\]|sk_live_|BEGIN PRIVATE KEY/,
-  )
+  assert.doesNotMatch(source, /\/Users\/|gulovar\.mjs|\[legal name not set\]|sk_live_|BEGIN PRIVATE KEY/)
+  if (!walletOrigin || !file.endsWith('.js')) assert.doesNotMatch(source, /\/api\//)
   if (!file.endsWith('.html')) continue
+  assert.match(source, /mailto:beta@gulovar\.com/)
+  assert.doesNotMatch(source, /href="\/privacy\/?["#]|\{\{\w+\}\}/)
   assert.equal(source.match(/<script/g)?.length, 1, file)
   assert.match(source, /<script type="module" src="\/assets\/[^"]+" integrity="sha384-/)
   assert.match(source, /Content-Security-Policy/)
@@ -106,6 +109,102 @@ try {
     assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'), url.href)
     assert.deepEqual(errors, [], url.pathname + ' ' + errors.join('\n'))
   }
+  // Stall the first lazy navigation long enough to inspect the screen between pages.
+  await p.goto(base)
+  const docsChunk = /\/assets\/Docs-[^/]+\.js$/
+  const gate = Promise.withResolvers()
+  await p.route(docsChunk, async (route) => {
+    await gate.promise
+    await route.continue()
+  })
+  const pending = p.waitForRequest(docsChunk)
+  await p.locator('footer').getByText('Quickstart').click()
+  await pending
+  try {
+    await p.evaluate(
+      () =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    )
+    assert.ok(
+      await p.locator('main .hero h1').isVisible(),
+      'Current page must stay visible while loading',
+    )
+  } finally {
+    gate.resolve()
+  }
+  await p.locator('.docs h1').waitFor()
+  assert.equal(await p.evaluate(() => scrollY), 0)
+  await p.unroute(docsChunk)
+
+  await p.setViewportSize({ width: 390, height: 820 })
+  await p.goto(base)
+  const click = (name) => p.getByRole('button', { name, exact: true }).click()
+  if (walletOrigin) {
+    // All wallet traffic is intercepted. Only synthetic credentials are used.
+    const session = {
+      token: 'test-session',
+      expires: Date.now() + 60000,
+      inference: 'test-key',
+      validUntil: Date.now() + 60000,
+    }
+    const info = { balance: 0, configured: true }
+    const responses = {
+      create: { code: 'TEST-CODE', secret: 'Example only', uri: 'Documentation example' },
+      activate: session,
+      unlock: session,
+      account: info,
+      redeem: { ...info, balance: 5 },
+      lock: { locked: true },
+      revoke: info,
+      delete: { deleted: true },
+    }
+    await p.route(walletOrigin + '/api/**', (route) => {
+      const req = route.request()
+      const action = new URL(req.url()).pathname.split('/').pop()
+      assert.equal(req.method(), 'POST')
+      if (['activate', 'unlock'].includes(action))
+        assert.deepEqual(req.postDataJSON(), { code: 'TEST-CODE', otp: '123456' })
+      if (!['create', 'activate', 'unlock'].includes(action))
+        assert.equal(req.headers().authorization, 'Bearer test-session')
+      return route.fulfill({ json: responses[action], headers: { 'Access-Control-Allow-Origin': base } })
+    })
+    await p.locator('.hero').getByText('Get started').click()
+    await click('Continue')
+    await p.locator('svg.qr').waitFor()
+    await p.getByLabel('6-digit authenticator code').fill('123456')
+    await click('Activate wallet')
+    await click('Add credit')
+    await p.getByLabel('Prepaid voucher').fill('example')
+    await click('Redeem voucher')
+    await p.getByText('$5.00', { exact: true }).waitFor()
+    await click('Lock wallet')
+    await click('Unlock wallet')
+    await p.getByLabel('Secret access code').fill('TEST-CODE')
+    await p.getByLabel('6-digit authenticator code').fill('123456')
+    await p.locator('dialog').getByRole('button', { name: 'Unlock wallet' }).click()
+  } else {
+    await p.locator('.hero').getByText('Get started').click()
+    await p.getByRole('link', { name: 'Request beta access' }).waitFor()
+    assert.equal(await p.locator('dialog input').count(), 0)
+    await click('Explore a sample wallet')
+    await click('Continue')
+    await p.locator('svg.qr').waitFor()
+    assert.equal(await p.locator('dialog input').count(), 0)
+    await click('Open sample wallet')
+    await p.getByText('Sample wallet', { exact: true }).waitFor()
+    await click('Lock wallet')
+    await click('Unlock wallet')
+    await click('Explore a sample wallet')
+  }
+  await click('API key')
+  await click('Show API key')
+  await click('End all API keys')
+  await click('Yes, revoke')
+  await click('Wallet settings')
+  await click('Delete wallet')
+  await click('Yes, delete')
+  await p.getByText('Wallet deleted', { exact: true }).waitFor()
+  assert.deepEqual(errors, [])
   for (const width of [1440, 390, 320]) {
     await p.setViewportSize({ width, height: 820 })
     await p.goto(base)
@@ -128,7 +227,7 @@ try {
   console.log(
     'Checked ' +
       urls.length +
-      ' static pages, internal links, CSP, metadata, model search and guide navigation.',
+      ' static pages, internal links, CSP, metadata, wallet controls, model search and guide navigation.',
   )
 } finally {
   await browser.close()

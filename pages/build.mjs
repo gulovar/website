@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { dirname } from 'node:path'
 
 const shared = {
+  define: { 'import.meta.env.VITE_WALLET_ORIGIN': JSON.stringify(process.env.VITE_WALLET_ORIGIN || '') },
   configFile: false,
   mode: 'pages',
   envDir: false,
@@ -49,6 +50,11 @@ for (const name of [
   'gulovar-icon.svg',
   'sentinel.svg',
   'sentinel.webp',
+  'mascot/mail.webp',
+  'mascot/detective.webp',
+  'guides/wallet-code.png',
+  'guides/wallet-pair.png',
+  'guides/wallet-unlock.png',
   'mascot/reader.webp',
   'mascot/quickstart.webp',
   'mascot/scout.webp',

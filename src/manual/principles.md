@@ -14,4 +14,4 @@ Our design calls for processing questions and answers in memory without saving a
 
 ## Know where the limits are
 
-Read about the [limits of confidential computing](/docs/confidential-computing) and [what a connection can reveal](/blog/staying-completely-anonymous). The [website privacy notice](/privacy) describes what happens when you browse these pages.
+Read about the [limits of confidential computing](/docs/confidential-computing) and [what a connection can reveal](/blog/staying-completely-anonymous). Read our [privacy policy](/legal/privacy) for details about the website.

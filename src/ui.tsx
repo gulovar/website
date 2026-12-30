@@ -2,6 +2,8 @@ import { Link } from 'react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, Copy, X } from 'lucide-react'
 
+export const betaSignup = 'mailto:beta@gulovar.com?subject=Gulovar%20closed%20beta%20access'
+
 export function Brand() {
   return (
     <Link className="brand" to="/" aria-label="Gulovar home">

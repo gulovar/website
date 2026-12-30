@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, lazy } from 'react'
 import { ArrowUpRight, Search, X, LayoutGrid, List, SlidersHorizontal, ArrowRight } from 'lucide-react'
 import { Link } from './Link'
 import { useLocation } from 'react-router'
@@ -71,24 +71,12 @@ const rank = (m: Model) => {
 }
 const catalogue = [...models].sort((a, b) => rank(a) - rank(b))
 
-export function Catalogue() {
+export function Catalogue({ onSelect }: { onSelect: () => void }) {
   const [query, search] = useState('')
   const [sort, order] = useState('default')
   const [selected, filter] = useState<string[]>([])
   const path = useLocation().pathname.replace(/\/$/, '')
   const detail = findRelease(path.slice('/models/'.length))
-  const scroll = useRef(0)
-  useEffect(() => {
-    if (!detail && scroll.current) {
-      const offset = scroll.current
-      const frame = requestAnimationFrame(() => {
-        window.scrollTo({ top: offset, behavior: 'instant' })
-        scroll.current = 0
-      })
-      return () => cancelAnimationFrame(frame)
-    }
-  }, [detail])
-
   const [rows, view] = useState(false)
   const [open, toggle] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -111,15 +99,13 @@ export function Catalogue() {
   }, [])
   if (detail)
     return (
-      <Suspense>
-        <ModelPage
-          model={detail}
-          mark={marks[detail.family]}
-          size={size(detail.size)}
-          input={price(detail.input)}
-          output={price(detail.output)}
-        />
-      </Suspense>
+      <ModelPage
+        model={detail}
+        mark={marks[detail.family]}
+        size={size(detail.size)}
+        input={price(detail.input)}
+        output={price(detail.output)}
+      />
     )
   const clear = () => {
     filter([])
@@ -264,12 +250,7 @@ export function Catalogue() {
                     {m.family}
                   </div>
                   <h2>
-                    <Link
-                      to={'/models/' + m.id}
-                      onClick={() => {
-                        scroll.current = window.scrollY
-                      }}
-                    >
+                    <Link to={'/models/' + m.id} onClick={onSelect}>
                       {m.name}
                       <ArrowUpRight size={17} />
                     </Link>

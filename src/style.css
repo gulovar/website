@@ -997,32 +997,120 @@ dialog p {
     gap: 11px;
   }
 }
-.beta-notice {
-  background: var(--cream);
-  font-size: 14px;
-  padding: 10px 0;
+.footer-brand p a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--coral);
+  text-underline-offset: 4px;
 }
-.beta-notice a,
-.site-privacy a {
+.footer-brand p a:hover {
   text-decoration: underline;
-  color: var(--link);
 }
-.site-privacy {
-  max-width: 720px;
+.beta-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 60px;
+  background: #fff2e5;
+  border-bottom: 1px solid #f2dfcc;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  overflow: hidden;
 }
-.site-privacy h1 {
-  font-size: clamp(36px, 5vw, 56px);
+.beta-notice img {
+  align-self: flex-end;
+  width: 76px;
+  height: auto;
+  margin-bottom: -20px;
+  transform: scaleX(-1);
 }
-.site-privacy h2 {
-  font-size: 26px;
-  margin-top: 32px;
+.beta-notice a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 7px;
+  background: #103d30;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
-.site-privacy p {
-  margin-top: 18px;
+.beta-notice a:hover {
+  background: #185843;
+}
+@media (max-width: 480px) {
+  .beta-notice {
+    min-height: 56px;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .beta-notice img {
+    width: 58px;
+    margin-bottom: -12px;
+  }
+  .beta-notice a {
+    padding: 9px 11px;
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 375px) {
+  .beta-notice img {
+    display: none;
+  }
+  .buttons .btn {
+    font-size: 13px;
+  }
 }
 @media (max-width: 420px) {
   .buttons .btn {
     padding-inline: 12px;
     gap: 6px;
+  }
+}
+.returning {
+  font-size: 15px;
+  font-weight: 580;
+  gap: 7px;
+  white-space: nowrap;
+}
+.returning:hover {
+  color: var(--coral);
+}
+.compact .returning {
+  color: var(--link);
+  font-size: 14px;
+}
+@media (min-width: 961px) and (max-width: 1150px), (max-width: 540px) {
+  .returning span {
+    display: none;
+  }
+  .returning {
+    padding: 8px;
+  }
+}
+@media (max-width: 480px) {
+  header .actions {
+    gap: 8px;
+  }
+  header .actions .btn {
+    display: flex;
+    height: 36px;
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  header .brand {
+    font-size: 20px;
+  }
+}
+@media (max-width: 360px) {
+  header .actions .btn {
+    padding-inline: 9px;
+  }
+  header .actions {
+    gap: 4px;
   }
 }

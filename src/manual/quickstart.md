@@ -1,6 +1,6 @@
 # Quickstart
 
-Gulovar is in closed beta. Anyone can explore the model library. You’ll need beta access to sign in and send requests.
+Gulovar is in closed beta. To sign in and send requests, first email [beta@gulovar.com](mailto:beta@gulovar.com) to request access.
 
 ## Step 1: Choose a model
 
@@ -28,4 +28,3 @@ gulovar chat -m {{alias}} 'Explain DNS in one sentence.'
 
 - [Choose a model](/docs/selection) for your work.
 - Read about our [privacy principles](/docs/principles).
-- Review the [privacy of this website](/privacy).

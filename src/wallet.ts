@@ -1,0 +1,51 @@
+// Set this public origin at build time only when the wallet API is ready.
+export const walletOrigin: string = import.meta.env.VITE_WALLET_ORIGIN || ''
+if (walletOrigin) {
+  const url = new URL(walletOrigin)
+  if (url.protocol !== 'https:' || url.origin !== walletOrigin) {
+    throw Error('VITE_WALLET_ORIGIN must be an HTTPS origin without a trailing slash.')
+  }
+}
+
+export type Info = { balance: number; configured: boolean; demo?: boolean }
+export type Setup = { code: string; secret: string; uri: string }
+export type Session = { token: string; expires: number; inference?: string; validUntil: number }
+type Responses = {
+  create: Setup
+  activate: Session
+  unlock: Session
+  account: Info
+  revoke: Info
+  redeem: Info
+  lock: { locked: true }
+  delete: { deleted: true }
+}
+
+export class SessionExpired extends Error {}
+
+export async function walletRequest<T extends keyof Responses>(
+  action: T,
+  data: Record<string, string>,
+  token?: string,
+): Promise<Responses[T]> {
+  if (!walletOrigin) throw Error('Wallet service unavailable.')
+  const res = await fetch(walletOrigin + '/api/' + action, {
+    method: 'POST',
+    credentials: 'omit',
+    redirect: 'error',
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(15000),
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+    },
+    body: JSON.stringify(data),
+  })
+  if (res.status === 401 && token) throw new SessionExpired()
+  if (!res.headers.get('Content-Type')?.includes('application/json'))
+    throw Error('Wallet service unavailable. Please try again later.')
+  const result = await res.json()
+  if (!res.ok) throw Error(result.error?.message || 'Please try again.')
+  return result
+}

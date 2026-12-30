@@ -1,4 +1,6 @@
 import { useLocation } from 'react-router'
+import { legalPages } from '../src/legal/pages'
+import { walletOrigin } from '../src/wallet'
 import { App } from '../src/App'
 import { models } from '../src/models.js'
 import { posts } from '../src/blog/posts'
@@ -7,6 +9,12 @@ import { pages } from '../src/manual'
 export const origin = 'https://gulovar.com'
 type Route = { path: string; title: string; description: string; image?: string; date?: string }
 const summaries: Record<string, string> = {
+  quickstart:
+    'Request access to Gulovar’s closed beta, choose an open-weight model and send your first request with the Gulovar CLI.',
+  wallet:
+    'Learn how to set up a wallet, pair an authenticator and check your backup before adding credit.',
+  billing:
+    'Learn how prepaid credit works and calculate the cost of a request from input and output tokens.',
   selection:
     'Compare open-weight models by size, price and license. Learn how to read a model ID and choose a starting point for your task.',
   cli: 'Explore Gulovar CLI commands for signing in, listing models, sending questions from a file and setting a token limit.',
@@ -18,7 +26,7 @@ const summaries: Record<string, string> = {
     'Explore the base URL, key and model settings for editors that use OpenAI-compatible endpoints or the Messages API.',
   sdks: 'Read a Python example showing how an OpenAI SDK client can use the Gulovar gateway with a model ID and a temporary API key.',
   principles:
-    'How to limit what your editor shares with AI services, understand storage risks and distinguish website privacy from private inference.',
+    'How to limit what your editor shares with AI services, reduce storage risks and understand the limits of confidential computing.',
   'confidential-computing':
     'How Gulovar plans to use AMD SEV-SNP and where encrypted memory protection ends, including software and GPU limitations.',
   errors:
@@ -44,17 +52,12 @@ export const routes: Route[] = [
       'Why we’re building Gulovar and how we plan to keep private questions and model responses out of long-term storage.',
   },
   {
-    path: '/privacy',
-    title: 'Website privacy and security | Gulovar',
-    description:
-      'How GitHub Pages handles visits to this website, which searches stay in your browser and where to report security issues privately.',
-  },
-  {
     path: '/blog',
     title: 'AI privacy and research blog | Gulovar',
     description:
       'Read about privacy, anonymity and the choices researchers make when working with language models.',
   },
+  ...legalPages.map((p) => ({ ...p, title: p.label + ' | Gulovar' })),
   ...posts.map((post) => ({ ...post, title: post.title + ' | Gulovar' })),
   ...models.map((m) => ({
     path: '/models/' + m.id,
@@ -84,7 +87,7 @@ export function Site({ script, style }: { script: Asset; style: Asset }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           httpEquiv="Content-Security-Policy"
-          content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; worker-src 'none'; upgrade-insecure-requests"
+          content={`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src ${walletOrigin || "'none'"}; worker-src 'none'; upgrade-insecure-requests`}
         />
         <meta name="referrer" content="no-referrer" />
         <meta name="theme-color" content="#041c15" />

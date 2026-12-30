@@ -89,6 +89,14 @@
 }
 
 /* Reading */
+.docs article .note {
+  border-left: 3px solid var(--coral);
+  padding: 10px 16px;
+  background: #fff6ed;
+  color: var(--ink);
+  font-size: 14px;
+}
+
 .docs article {
   min-width: 0;
 }

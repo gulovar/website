@@ -1,14 +1,20 @@
 import { Link } from './Link'
 import { useLocation } from 'react-router'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { postByPath } from './blog/posts'
-import { ArrowRight, Menu, X, Plus } from 'lucide-react'
+import { ArrowRight, LockKeyhole, Mail, Menu, X, Plus } from 'lucide-react'
 import { Features } from './Features'
 import { About } from './About'
 import { Footer } from './Footer'
-import { Brand } from './ui'
+import { betaSignup, Brand } from './ui'
 import { Catalogue } from './Catalogue'
+import { legalByPath } from './legal/pages'
+import type { Panel } from './Account'
+import type { Session } from './wallet'
 import './style.css'
+
+const Account = lazy(() => import('./Account').then((m) => ({ default: m.Account })))
+const Legal = lazy(() => import('./Legal').then((m) => ({ default: m.Legal })))
 
 const Docs = lazy(() => import('./Docs').then((m) => ({ default: m.Docs })))
 const Blog = lazy(() => import('./Blog').then((m) => ({ default: m.Blog })))
@@ -18,7 +24,10 @@ const sections = ['Privacy', 'FAQ']
 const faq = [
   [
     'Can I use the API today?',
-    'We’re in closed beta. Only beta participants can use the API. Anyone can browse the model library and read the guides.',
+    <>
+      We’re in closed beta. Email <a href={betaSignup}>beta@gulovar.com</a> to request access. Anyone can
+      browse the model library and read the guides.
+    </>,
   ],
   [
     'Who publishes the models?',
@@ -28,7 +37,7 @@ const faq = [
     'What does zero data retention mean?',
     'Our design calls for processing prompts and answers in memory without keeping transcripts. Your editor or terminal may keep a local history.',
   ],
-]
+] as const
 
 function Privacy() {
   return (
@@ -113,6 +122,20 @@ export function App({ missingPage }: { missingPage?: boolean }) {
   const blog = !!post || /^\/blog\/?$/.test(pathname)
   const home = pathname === '/'
   const [menu, setMenu] = useState(false)
+  const [session, setSession] = useState<Session | null>(null)
+  const [panel, setPanel] = useState<Panel>('')
+  useEffect(() => {
+    if (!session) return
+    const t = setTimeout(() => {
+      setSession(null)
+      setPanel((prev) => (prev === 'wallet' ? 'expired' : prev))
+    }, session.expires - Date.now())
+    return () => clearTimeout(t)
+  }, [session])
+  const start = () => {
+    setMenu(false)
+    setPanel(session ? 'wallet' : 'create')
+  }
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenu(false)
@@ -121,12 +144,21 @@ export function App({ missingPage }: { missingPage?: boolean }) {
 
     return () => window.removeEventListener('keydown', key)
   }, [])
-  useEffect(() => {
-    const target = document.getElementById(hash.slice(1))
-    if (target) target.scrollIntoView()
-    else window.scrollTo({ top: 0, behavior: 'instant' })
+  const modelList = /^\/models\/?$/.test(pathname)
+  const previousPath = useRef(pathname)
+  const catalogueScroll = useRef(0)
+  useLayoutEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) {
+      target.scrollIntoView({ behavior: previousPath.current === pathname ? 'auto' : 'instant' })
+    } else {
+      const top = modelList ? catalogueScroll.current : 0
+      window.scrollTo({ top, behavior: 'instant' })
+    }
+    if (!library || modelList) catalogueScroll.current = 0
+    previousPath.current = pathname
     setMenu(false)
-  }, [pathname, hash, routeKey])
+  }, [pathname, hash, routeKey, library, modelList])
   const nav = links.map((link) => (
     <Link
       key={link}
@@ -145,7 +177,8 @@ export function App({ missingPage }: { missingPage?: boolean }) {
     </Link>
   ))
   return (
-    <>
+    // Keep the previous page visible until the next route and its lazy imports are ready.
+    <Suspense>
       <header id="home" className={home || about ? undefined : 'compact'}>
         <div className="wrap">
           <Brand />
@@ -153,9 +186,22 @@ export function App({ missingPage }: { missingPage?: boolean }) {
             {nav}
           </nav>
           <div className="actions">
-            <a className="btn small" href="https://github.com/gulovar/cli" rel="noreferrer">
-              Gulovar CLI
-            </a>
+            {!session && (
+              <button
+                className="returning"
+                aria-label="Unlock wallet"
+                onClick={() => {
+                  setPanel('unlock')
+                  setMenu(false)
+                }}
+              >
+                <LockKeyhole size={17} />
+                <span>Unlock wallet</span>
+              </button>
+            )}
+            <button className={session ? 'btn small logged-in' : 'btn small'} onClick={start}>
+              {session ? 'My wallet' : 'Get started'}
+            </button>
             <button
               className="menu"
               aria-label="Menu"
@@ -171,55 +217,27 @@ export function App({ missingPage }: { missingPage?: boolean }) {
       <main>
         {!home && (
           <div className="beta-notice">
-            <div className="wrap">
-              <strong>We’re in closed beta.</strong> <Link to="/privacy">Website privacy</Link>
-            </div>
+            {!modelList && <img src="/mascot/scout.webp" width="264" height="245" alt="" />}
+            <strong>We’re in closed beta.</strong>
+            <a href={betaSignup}>
+              <Mail size={16} aria-hidden="true" /> Request access
+            </a>
           </div>
         )}
         {library ? (
-          <Catalogue />
+          <Catalogue
+            onSelect={() => {
+              catalogueScroll.current = window.scrollY
+            }}
+          />
         ) : about ? (
           <About />
         ) : blog ? (
-          <Suspense>
-            <Blog post={post} />
-          </Suspense>
+          <Blog post={post} />
         ) : docs ? (
-          <Suspense>
-            <Docs />
-          </Suspense>
-        ) : pathname.replace(/\/$/, '') === '/privacy' ? (
-          <article className="wrap block site-privacy">
-            <h1>Website privacy</h1>
-            <p>
-              Gulovar is in closed beta. This notice covers the public website, where anyone can read the
-              guides and search the model library.
-            </p>
-            <h2>When you visit</h2>
-            <p>
-              GitHub Pages hosts these files and logs visitor IP addresses for security. Read{' '}
-              <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">
-                GitHub’s data collection notice
-              </a>{' '}
-              for details.
-            </p>
-            <p>
-              Cloudflare provides DNS for gulovar.com. When its proxy serves a page, Cloudflare also
-              processes your IP address and the requested URL. See{' '}
-              <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.
-            </p>
-            <p>
-              Searches and filters run in your browser. We serve the fonts and images with the site and
-              use no analytics or advertising scripts. External links take you to sites with their own
-              privacy policies.
-            </p>
-            <h2>Security reports</h2>
-            <p>
-              Send a private report through{' '}
-              <a href="https://github.com/gulovar/website/security/advisories/new">GitHub</a>. Leave out
-              credentials and personal information.
-            </p>
-          </article>
+          <Docs />
+        ) : legalByPath(pathname) ? (
+          <Legal />
         ) : !home ? (
           <div className="wrap block">
             <h1>Page not found</h1>
@@ -238,14 +256,14 @@ export function App({ missingPage }: { missingPage?: boolean }) {
                     <span>In private.</span>
                   </h1>
                   <p>
-                    A private API for open-weight models.
-                    <br />
-                    We’re in closed beta.
+                    One private API for open-weight models.
+                    <br className="desktop" /> Zero data retention. No email. No tracking.
                   </p>
                   <div className="buttons">
-                    <Link className="btn" to="/docs">
-                      Read the docs <ArrowRight size={18} />
-                    </Link>
+                    <button className="btn" onClick={start}>
+                      {session ? 'My wallet' : 'Get started'}
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </button>
                     <Link className="btn explore" to="/models">
                       Explore models
                     </Link>
@@ -279,6 +297,11 @@ export function App({ missingPage }: { missingPage?: boolean }) {
         )}
       </main>
       <Footer />
-    </>
+      {panel && (
+        <Suspense fallback={null}>
+          <Account {...{ panel, setPanel, session, setSession }} />
+        </Suspense>
+      )}
+    </Suspense>
   )
 }

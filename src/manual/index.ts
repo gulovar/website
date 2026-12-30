@@ -5,9 +5,9 @@ const files = import.meta.glob('./*.md', { eager: true, query: '?raw', import: '
   string
 >
 const sections = [
-  ['Get started', 'quickstart', 'selection'],
+  ['Get started', 'quickstart', 'wallet', 'selection', 'billing'],
   ['Connect your tools', 'cli', 'opencode', 'codex', 'coding', 'sdks'],
-  ['Privacy', 'principles', 'confidential-computing'],
+  ['Privacy', 'principles', 'retention', 'confidential-computing'],
   ['Reference', 'errors'],
 ]
 export function expand(s: string, model: string) {

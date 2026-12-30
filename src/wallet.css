@@ -1,0 +1,381 @@
+dialog:has(.wallet-view) {
+  width: min(410px, 92vw);
+  border-radius: 16px;
+  --ink: #142720;
+  --muted: #58665f;
+  --border: #e4e9e6;
+  -webkit-font-smoothing: antialiased;
+}
+dialog:has(.wallet-view) .modal-body {
+  padding: 22px 24px 18px;
+}
+.wallet-head,
+.funds-top,
+.funds-amount,
+.key-tools,
+.wallet-confirm {
+  display: flex;
+  align-items: center;
+}
+.wallet-head {
+  margin: 0 40px 18px 0;
+  gap: 8px;
+  min-height: 32px;
+}
+.wallet-head h2 {
+  flex: 1;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  font-weight: 560;
+  outline: 0;
+  padding: 0;
+}
+.wallet-view .wallet-icon,
+dialog:has(.wallet-view) .close {
+  background: transparent;
+  color: #4f625a;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+dialog:has(.wallet-view) .close {
+  top: 22px;
+  right: 21px;
+}
+.wallet-view .wallet-icon:hover,
+dialog:has(.wallet-view) .close:hover,
+.wallet-actions button:hover,
+.wallet-confirm button:first-child:hover {
+  background: #f4f7f5;
+}
+.wallet-view .back {
+  margin-left: -7px;
+}
+.wallet-view button {
+  font:
+    480 14px/1.45 Inter,
+    sans-serif;
+}
+.wallet-view p,
+.modal-body:has(.wallet-view) > p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.funds {
+  padding: 17px 20px 21px;
+  background: #0a3529;
+  color: #f9fbf7;
+  border-radius: 11px;
+}
+.funds-top {
+  font-size: 13px;
+  color: #c5dcd2;
+  gap: 5px;
+}
+.funds-top button {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: inherit;
+}
+.funds-top button:hover {
+  background: #ffffff20;
+}
+.funds-amount {
+  margin-top: 5px;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.funds-amount output {
+  font-size: clamp(29px, 7vw, 34px);
+  line-height: 1.22;
+  font-weight: 490;
+  letter-spacing: -0.048em;
+  font-variant-numeric: tabular-nums;
+}
+.funds-amount span {
+  color: #c5dcd2;
+  font-size: 12px;
+}
+.wallet-actions {
+  margin: 12px -8px -6px;
+}
+.wallet-actions button {
+  width: 100%;
+  height: 49px;
+  gap: 13px;
+  justify-content: start;
+  padding: 0 11px;
+  border-radius: 8px;
+}
+.wallet-actions button svg {
+  color: #38584b;
+  stroke-width: 1.7;
+}
+.wallet-actions button svg:nth-child(2) {
+  margin-left: auto;
+  color: #76867e;
+}
+.wallet-view .wallet-secondary {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 12px;
+  margin: 22px 0 6px;
+}
+.wallet-view .wallet-secondary:hover {
+  background: #f7f9f8;
+}
+.wallet-view .wide {
+  color: white;
+  background: #103d30;
+}
+.key-tools {
+  padding: 9px;
+  margin-top: 18px;
+  border: 1px solid #d5ded8;
+  border-radius: 7px;
+  gap: 6px;
+}
+.key-tools code {
+  font-size: 13px;
+  word-break: break-all;
+  user-select: all;
+  min-width: 0;
+}
+.key-tools .copy {
+  margin-left: auto;
+  padding: 6px;
+  color: #125a44;
+}
+.wallet-confirm {
+  gap: 10px;
+  margin: 24px 0 6px;
+}
+.wallet-confirm button {
+  padding: 11px;
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.wallet-confirm button:last-child {
+  background: #103d30;
+  border-color: transparent;
+  color: white;
+}
+.wallet-confirm button.remove {
+  background: #a3352c;
+}
+@media (max-width: 410px) {
+  dialog:has(.wallet-view) .modal-body {
+    padding: 18px;
+  }
+  dialog:has(.wallet-view) .close {
+    top: 18px;
+    right: 15px;
+  }
+  .funds {
+    padding: 14px 15px 19px;
+  }
+}
+.consent {
+  margin-top: 16px;
+}
+.consent a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+dialog.account-dialog:not(:has(.wallet-view)) {
+  width: min(440px, 92vw);
+  border-radius: 16px;
+  --ink: #142720;
+  --muted: #52635b;
+  --border: #dfe6e2;
+  -webkit-font-smoothing: antialiased;
+}
+.account-dialog:not(:has(.wallet-view)) .modal-body {
+  padding: 30px;
+}
+.account-dialog:not(:has(.wallet-view)) .close {
+  background: transparent;
+  color: var(--muted);
+  top: 18px;
+  right: 17px;
+}
+.account-dialog:not(:has(.wallet-view)) .close:hover {
+  background: #edf4f0;
+}
+.account-dialog:not(:has(.wallet-view)) h2 {
+  font-size: 23px;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  padding-right: 25px;
+}
+.account-dialog label,
+.account-dialog .stage,
+.account-dialog .textlink {
+  font-weight: 480;
+  font-size: 14px;
+}
+.account-dialog .stage {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #577064;
+}
+.account-dialog:not(:has(.wallet-view)) p {
+  line-height: 1.55;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.account-dialog:not(:has(.wallet-view)) .consent {
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+.account-dialog .wide {
+  background: #103d30;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0;
+  font-weight: 500;
+  margin-top: 18px;
+  height: 44px;
+  border-radius: 8px;
+}
+.account-dialog .wide:hover {
+  background: #19563f;
+  transform: none;
+}
+.account-dialog input {
+  border-radius: 8px;
+  border-color: #cdd8d2;
+  font-size: 15px;
+  font-weight: 420;
+}
+.account-dialog input[inputmode='numeric'] {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+  font-size: 18px;
+  text-align: center;
+  padding: 11px;
+}
+.account-dialog .qr {
+  width: 181px;
+  margin: 6px auto;
+}
+.account-dialog .access-code {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 13px;
+  background: #f4f7f5;
+  border: 1px solid #e1e9e4;
+  border-radius: 8px;
+  gap: 8px;
+}
+.account-dialog .access-code code {
+  font:
+    450 14px/1.6 ui-monospace,
+    Menlo,
+    monospace;
+}
+.account-dialog .access-code .copy {
+  font-weight: 490;
+}
+.setup-key summary {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 6px 0;
+  border: 0;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 480;
+  color: var(--link);
+}
+.setup-key[open] > summary svg {
+  transform: rotate(180deg);
+}
+.setup-key .secret {
+  margin-top: 8px;
+  padding: 12px 14px;
+  background: #f4f7f5;
+  border: 1px solid #e1e9e4;
+  border-radius: 8px;
+}
+/* Four groups of four per line. Margins keep spaces out of selected text. */
+.setup-key code {
+  width: calc(16ch + 40px);
+  font-size: 14px;
+}
+.setup-key code span {
+  display: inline-block;
+  margin-right: 10px;
+}
+.setup-key .copy {
+  color: var(--link);
+  font-weight: 490;
+}
+.setup-key small {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.account-dialog .textlink {
+  margin: 17px auto 0;
+  font-size: 14px;
+  font-weight: 480;
+}
+@media (max-width: 500px) {
+  .account-dialog:not(:has(.wallet-view)) .modal-body {
+    padding: 26px 21px;
+  }
+  .account-dialog:not(:has(.wallet-view)) h2 {
+    font-size: 21px;
+  }
+  .account-dialog .access-code code {
+    font-size: clamp(11px, 3.55vw, 14px);
+  }
+  .account-dialog .access-code {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .account-dialog input {
+    font-size: 16px;
+  }
+}
+.account-dialog .wide {
+  width: 100%;
+}
+.account-dialog .secret {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.account-dialog .secret code {
+  user-select: all;
+  min-width: 0;
+}
+.account-dialog .qr {
+  display: block;
+  height: auto;
+}
+.account-dialog button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.account-dialog .textlink {
+  display: flex;
+}
+.account-dialog .danger,
+.account-dialog .error {
+  color: #ab3022;
+}

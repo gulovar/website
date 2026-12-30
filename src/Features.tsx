@@ -1,20 +1,20 @@
-import { ShieldCheck, BookOpen, Calculator } from 'lucide-react'
+import { ShieldCheck, KeyRound, Wallet } from 'lucide-react'
 
 const features = [
   {
-    title: 'Private inference',
-    text: 'Our gateway design keeps prompts and replies in memory only.',
+    title: 'Zero data retention',
+    text: 'We never store your prompts or model responses.',
     icon: ShieldCheck,
   },
   {
-    title: 'Open weights',
-    text: 'Check model cards and licenses from the original publishers.',
-    icon: BookOpen,
+    title: 'Anonymous access',
+    text: 'Just a secret code and an authenticator app.',
+    icon: KeyRound,
   },
   {
-    title: 'Token pricing',
-    text: 'Compare sample input and output costs across models.',
-    icon: Calculator,
+    title: 'Pay as you go',
+    text: 'Only pay for the tokens you use. No monthly subscription.',
+    icon: Wallet,
   },
 ]
 

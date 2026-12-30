@@ -93,13 +93,15 @@ function Finder({ close, state }: { close: () => void; state: { model: string } 
   )
 }
 
-function Text({ content, state }: { content: string; state: { model: string } }) {
+export function Text({ content, state }: { content: string; state?: { model: string } }) {
   return (
     <Markdown
       remarkPlugins={[remarkGfm]}
       components={{
         a: ({ href = '', children }) =>
-          href.startsWith('#') || href.startsWith('/') ? (
+          href === '/third-party.txt' ? (
+            <a href={href}>{children}</a>
+          ) : href.startsWith('#') || href.startsWith('/') ? (
             <Link state={state} to={href}>
               {children}
             </Link>
@@ -167,7 +169,6 @@ export function Docs() {
       const y = item.getBoundingClientRect().top - root.getBoundingClientRect().top
       if (y < 15 || y > root.clientHeight - 55) root.scrollTop += y - root.clientHeight / 2
     }
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [page, hash])
   useEffect(() => {
     function key(e: KeyboardEvent) {
