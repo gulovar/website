@@ -246,9 +246,11 @@ export function App({ missingPage }: { missingPage?: boolean }) {
         <div className="beta-notice">
           {!home && !modelList && <img src="/mascot/scout.webp" width="264" height="245" alt="" />}
           <strong>We’re in closed beta.</strong>
-          <a href={betaSignup}>
-            <Mail size={16} aria-hidden="true" /> Request access
-          </a>
+          {!home && (
+            <a href={betaSignup}>
+              <Mail size={16} aria-hidden="true" /> Request access
+            </a>
+          )}
         </div>
         {library ? (
           <Catalogue
