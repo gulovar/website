@@ -42,15 +42,16 @@ const summaries: Record<string, string> = {
 export const routes: Route[] = [
   {
     path: '/',
-    title: 'Gulovar | Private AI for open-weight models',
+    title: 'Gulovar | Uncensored open-weight models, in private',
     card: {
-      title: 'Gulovar — Think it through. In private.',
-      description: 'One private API for open-weight models. Zero data retention. No email. No tracking.',
+      title: 'Gulovar: Ask the real question. Get an answer.',
+      description:
+        'Uncensored open-weight models behind one private API. No email, no tracking, zero data retention.',
       image: '/social/gulovar-1200x630.png',
       alt: 'The Gulovar honey badger logo beside the Gulovar wordmark on dark green.',
     },
     description:
-      'Gulovar’s private API for open-weight models is in closed beta. Compare models, explore sample token prices and read the integration guides.',
+      'Uncensored open-weight models behind one private API, now in closed beta. No email, no tracking, zero data retention. Compare models and sample prices.',
   },
   {
     path: '/models',

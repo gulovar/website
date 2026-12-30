@@ -30,6 +30,17 @@ const faq = [
     </>,
   ],
   [
+    'What is an abliterated model?',
+    <>
+      An open-weight model edited so that it refuses far less often. Researchers found that refusals in
+      many chat models depend on{' '}
+      <a href="https://arxiv.org/abs/2406.11717" target="_blank" rel="noreferrer">
+        a single direction
+      </a>{' '}
+      inside the model, which can be removed with little effect on its other abilities.
+    </>,
+  ],
+  [
     'Who publishes the models?',
     'We list releases from the original model developers. Each model page links to the developer’s model card, where you can review its training, limitations and license.',
   ],
@@ -38,6 +49,37 @@ const faq = [
     'Our design calls for processing prompts and answers in memory without keeping transcripts. Your editor or terminal may keep a local history.',
   ],
 ] as const
+
+function Uncensored() {
+  return (
+    <section className="block mission" id="uncensored">
+      <div className="wrap split">
+        <div>
+          <h2>Models that answer</h2>
+          <Link className="textlink" to="/legal/acceptable-use">
+            What you can use them for <ArrowRight size={17} />
+          </Link>
+        </div>
+        <div>
+          <p>
+            Most models are trained to refuse certain subjects. They often can’t tell a security
+            researcher from an attacker, or a novelist from someone making a threat, so they turn all of
+            them away.
+          </p>
+          <p>
+            We offer abliterated models. Abliteration finds the part of a model that produces refusals
+            and removes it. The rest of the model stays largely the same.
+          </p>
+          <p>
+            An abliterated model can still decline, and it can still be wrong. It is also less likely to
+            warn you when something is dangerous, so check what matters. The law still applies, and so
+            does our acceptable use policy.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function Privacy() {
   return (
@@ -51,14 +93,14 @@ function Privacy() {
         </div>
         <div>
           <p>
-            We built Gulovar for people who care about privacy, even a little, and who want to do their
-            work without being held back.
+            AI models have become part of how many of us think and work. But most of them come with
+            conditions. Some subjects are refused even when you have a good reason to ask, and your
+            questions may be stored. If you work in security, biology or cryptography, you have probably
+            run into this.
           </p>
           <p>
-            AI models have become part of how many of us think and work. But most of them come with
-            conditions. Your questions may be stored, and some subjects are refused even when you have a
-            good reason to ask. If you work in security, biology or cryptography, you have probably run
-            into this.
+            We built Gulovar for people who want to do their work without being held back, and who care
+            about privacy, even a little.
           </p>
           <p>
             We think you should be able to use a good model without explaining yourself, and without
@@ -248,13 +290,13 @@ export function App({ missingPage }: { missingPage?: boolean }) {
               <div className="wrap">
                 <div className="intro">
                   <h1>
-                    Think it through.
+                    Ask the real question.
                     <br />
-                    <span>In private.</span>
+                    <span>Get an answer.</span>
                   </h1>
                   <p>
-                    One private API for open-weight models.
-                    <br className="desktop" /> Zero data retention. No email. No tracking.
+                    Uncensored open-weight models behind one private API.
+                    <br className="desktop" /> No email, no tracking, zero data retention.
                   </p>
                   <div className="buttons">
                     <button className="btn" onClick={start}>
@@ -268,6 +310,7 @@ export function App({ missingPage }: { missingPage?: boolean }) {
                 </div>
               </div>
             </section>
+            <Uncensored />
             <Features />
             <Privacy />
             <ConfidentialComputing />
