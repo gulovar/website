@@ -26,6 +26,7 @@
   --coral: #ff805c;
   --cream: #f8f6ed;
   --border: #d6dfd8;
+  --beta-height: 60px;
   font:
     16px/1.58 Inter,
     Arial,
@@ -573,7 +574,7 @@ footer address {
   }
   .hero .wrap {
     display: grid;
-    min-height: calc(100svh - var(--mobile-header-height));
+    min-height: calc(100svh - var(--mobile-header-height) - var(--beta-height));
   }
   .intro {
     padding: 45px 0 calc(var(--art-height) + 12px);
@@ -998,7 +999,7 @@ dialog p {
   align-items: center;
   justify-content: center;
   gap: 18px;
-  min-height: 60px;
+  min-height: var(--beta-height);
   background: #fff2e5;
   border-bottom: 1px solid #f2dfcc;
   font-size: 15px;
@@ -1028,8 +1029,10 @@ dialog p {
   background: #185843;
 }
 @media (max-width: 480px) {
+  :root {
+    --beta-height: 56px;
+  }
   .beta-notice {
-    min-height: 56px;
     gap: 10px;
     font-size: 14px;
   }
