@@ -997,12 +997,12 @@ dialog p {
     gap: 11px;
   }
 }
-.preview-notice {
+.beta-notice {
   background: var(--cream);
   font-size: 14px;
   padding: 10px 0;
 }
-.preview-notice a,
+.beta-notice a,
 .site-privacy a {
   text-decoration: underline;
   color: var(--link);

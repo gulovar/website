@@ -102,7 +102,7 @@ gulovar chat -m {{alias}} 'Explain DNS in one sentence.'`
               </dd>
             </div>
           </dl>
-          <h2>Preview prices</h2>
+          <h2>Sample prices</h2>
           <p>USD per million tokens</p>
           <dl>
             <div>

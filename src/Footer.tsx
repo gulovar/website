@@ -46,7 +46,7 @@ export function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <Brand />
-            <p>A private API for open-weight models, in development.</p>
+            <p>Gulovar is in closed beta.</p>
           </div>
           <nav aria-label="Footer">
             {columns.map(([title, links]) => (

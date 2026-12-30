@@ -1,4 +1,4 @@
-// Preview rates in US cents per million tokens. Size is nominal billions of parameters.
+// Sample rates in US cents per million tokens. Size is nominal billions of parameters.
 // Each ID is the original developer’s published Hugging Face repository.
 // Context (in tokens) and license come from that repository. The gateway has its own, lower limits.
 export const models = [

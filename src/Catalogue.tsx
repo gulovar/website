@@ -149,7 +149,7 @@ export function Catalogue() {
         <div className="lib-title">
           <div>
             <h1>Model library</h1>
-            <p>Compare open-weight models by size, task and preview price.</p>
+            <p>Compare open-weight models by size, task and sample price.</p>
           </div>
           <img src="/mascot/scout.webp" width="264" height="245" alt="" />
           <Link to="/docs/selection">
@@ -252,7 +252,7 @@ export function Catalogue() {
                 {list.length} {list.length === 1 ? 'model' : 'models'}
               </span>
               <span>
-                Preview prices in USD per million (1M) tokens. Input is what you send, output is what the
+                Sample prices in USD per million (1M) tokens. Input is what you send, output is what the
                 model writes.
               </span>
             </div>

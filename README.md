@@ -6,7 +6,7 @@
 
 [**gulovar.com**](https://gulovar.com/) is a static website built with React, TypeScript and Vite. Each model, guide and article has its own HTML page. Search and filtering run in the browser.
 
-The catalogue contains preview prices. The guides use a placeholder API host. The site accepts no credentials or inference requests.
+Gulovar is in closed beta. The catalogue shows sample prices. The guides use a placeholder API host. The site accepts no credentials or inference requests.
 
 ## Run locally
 

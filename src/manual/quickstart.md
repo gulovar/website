@@ -1,10 +1,10 @@
 # Quickstart
 
-Explore the open-weight models and see how a client would connect to the Gulovar gateway. This website serves documentation only.
+Gulovar is in closed beta. Anyone can explore the model library. You’ll need beta access to sign in and send requests.
 
 ## Step 1: Choose a model
 
-Open the [model library](/models). Compare the parameter counts, context windows, licenses and preview prices. Select a model to see examples for the CLI, OpenCode, Codex and Python.
+Open the [model library](/models). Compare the parameter counts, context windows, licenses and sample prices. Select a model to see examples for the CLI, OpenCode, Codex and Python.
 
 ## Step 2: Install the command line tool
 
@@ -12,7 +12,7 @@ The [Gulovar CLI repository](https://github.com/gulovar/cli) contains the source
 
 ## Step 3: Sign in
 
-The examples use `{{base}}`, a placeholder. You need a trusted, running gateway for sign-in and inference. Never send credentials to this documentation site.
+The examples use `{{base}}` as a placeholder. Replace it with the API endpoint provided for the closed beta. Never send credentials to this documentation site.
 
 See the [CLI guide](/docs/cli) for sign-in and client examples.
 

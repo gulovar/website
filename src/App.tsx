@@ -18,7 +18,7 @@ const sections = ['Privacy', 'FAQ']
 const faq = [
   [
     'Can I use the API today?',
-    'This site is a preview. You can compare models and explore client examples while the API is in development. GitHub Pages logs visitor IP addresses for security.',
+    'We’re in closed beta. Only beta participants can use the API. Anyone can browse the model library and read the guides.',
   ],
   [
     'Who publishes the models?',
@@ -170,10 +170,9 @@ export function App({ missingPage }: { missingPage?: boolean }) {
       </header>
       <main>
         {!home && (
-          <div className="preview-notice">
+          <div className="beta-notice">
             <div className="wrap">
-              <strong>Project preview.</strong> The API is in development.{' '}
-              <Link to="/privacy">Website privacy</Link>
+              <strong>We’re in closed beta.</strong> <Link to="/privacy">Website privacy</Link>
             </div>
           </div>
         )}
@@ -193,8 +192,8 @@ export function App({ missingPage }: { missingPage?: boolean }) {
           <article className="wrap block site-privacy">
             <h1>Website privacy</h1>
             <p>
-              This site is a preview of the Gulovar project. You can read the guides and search the model
-              library here. The gateway described in the documentation is offline.
+              Gulovar is in closed beta. This notice covers the public website, where anyone can read the
+              guides and search the model library.
             </p>
             <h2>When you visit</h2>
             <p>
@@ -239,9 +238,9 @@ export function App({ missingPage }: { missingPage?: boolean }) {
                     <span>In private.</span>
                   </h1>
                   <p>
-                    A private API for open-weight models, in development.
+                    A private API for open-weight models.
                     <br />
-                    Explore the catalogue and read the design.
+                    We’re in closed beta.
                   </p>
                   <div className="buttons">
                     <Link className="btn" to="/docs">

@@ -29,7 +29,7 @@ export const routes: Route[] = [
     path: '/',
     title: 'Gulovar | Private AI for open-weight models',
     description:
-      'Explore Gulovar’s private AI gateway design, compare open-weight models and preview token prices, and read the API integration guides.',
+      'Gulovar’s private API for open-weight models is in closed beta. Compare models, explore sample token prices and read the integration guides.',
   },
   {
     path: '/models',
