@@ -2,7 +2,7 @@
 
 [Model library](https://gulovar.com/models/) · [Documentation](https://gulovar.com/docs/) · [Blog](https://gulovar.com/blog/) · [CLI](https://github.com/gulovar/cli)
 
-![A honey badger on a mountain ridge at sunset](public/sentinel.svg)
+![Gulovar — Staying completely anonymous. A honey badger walks through a snowy forest at sunset.](.github/assets/article-1200x630.png)
 
 [**gulovar.com**](https://gulovar.com/) is a static website built with React, TypeScript and Vite. Each model, guide and article has its own HTML page. Search and filtering run in the browser.
 
