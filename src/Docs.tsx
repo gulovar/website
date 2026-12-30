@@ -7,7 +7,7 @@ import remarkGfm from 'remark-gfm'
 
 import { ArrowRight, ArrowLeft, Search, Link2 } from 'lucide-react'
 import { useSelected } from './Catalogue'
-import { CopyButton, Modal } from './ui'
+import { Modal } from './ui'
 import { Code } from './manual/Code'
 import { pages, byPath, expand } from './manual'
 import './manual/manual.css'
@@ -264,7 +264,6 @@ export function Docs() {
               {part.label}
             </Link>
           ))}
-          <CopyButton label="Copy as Markdown" value={replace(page.raw)} />
         </div>
       </aside>
       {search && <Finder state={state} close={() => show(false)} />}
