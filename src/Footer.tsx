@@ -13,6 +13,7 @@ const columns: [string, string[][]][] = [
       ['Pricing', '/docs/billing'],
       ['Confidential computing', '/#confidential-computing'],
       ['FAQ', '/#faq'],
+      ['Status', 'https://status.gulovar.com/'],
     ],
   ],
   [
