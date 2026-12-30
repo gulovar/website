@@ -7,7 +7,14 @@ import { posts } from '../src/blog/posts'
 import { pages } from '../src/manual'
 
 export const origin = 'https://gulovar.com'
-type Route = { path: string; title: string; description: string; image?: string; date?: string }
+type Route = {
+  path: string
+  title: string
+  description: string
+  image?: string
+  date?: string
+  card?: { image: string; alt: string; title?: string; description?: string }
+}
 const summaries: Record<string, string> = {
   quickstart:
     'Request access to Gulovar’s closed beta, choose an open-weight model and send your first request with the Gulovar CLI.',
@@ -36,6 +43,12 @@ export const routes: Route[] = [
   {
     path: '/',
     title: 'Gulovar | Private AI for open-weight models',
+    card: {
+      title: 'Gulovar — Think it through. In private.',
+      description: 'One private API for open-weight models. Zero data retention. No email. No tracking.',
+      image: '/social/gulovar-1200x630.png',
+      alt: 'The Gulovar honey badger logo beside the Gulovar wordmark on dark green.',
+    },
     description:
       'Gulovar’s private API for open-weight models is in closed beta. Compare models, explore sample token prices and read the integration guides.',
   },
@@ -79,7 +92,10 @@ export type Asset = { url: string; integrity: string }
 export function Site({ script, style }: { script: Asset; style: Asset }) {
   const { pathname } = useLocation()
   const route = routes.find((r) => r.path === (pathname.replace(/\/$/, '') || '/'))
-  const image = origin + (route?.image ?? '/sentinel.webp')
+  const card = route?.card
+  const image = origin + (card?.image ?? route?.image ?? '/sentinel.webp')
+  const shareTitle = card?.title ?? route?.title
+  const shareDescription = card?.description ?? route?.description
   return (
     <html lang="en">
       <head>
@@ -101,10 +117,23 @@ export function Site({ script, style }: { script: Asset; style: Asset }) {
             <meta property="og:site_name" content="Gulovar" />
             <meta property="og:type" content={route.date ? 'article' : 'website'} />
             {route.date && <meta property="article:published_time" content={route.date} />}
-            <meta property="og:title" content={route.title} />
-            <meta property="og:description" content={route.description} />
+            <meta property="og:title" content={shareTitle} />
+            <meta property="og:description" content={shareDescription} />
             <meta property="og:image" content={image} />
             <meta name="twitter:card" content="summary_large_image" />
+            {card && (
+              <>
+                <meta property="og:image:secure_url" content={image} />
+                <meta property="og:image:type" content="image/png" />
+                <meta property="og:image:width" content="1200" />
+                <meta property="og:image:height" content="630" />
+                <meta property="og:image:alt" content={card.alt} />
+                <meta name="twitter:title" content={shareTitle} />
+                <meta name="twitter:description" content={shareDescription} />
+                <meta name="twitter:image" content={image} />
+                <meta name="twitter:image:alt" content={card.alt} />
+              </>
+            )}
           </>
         ) : (
           <meta name="robots" content="noindex" />

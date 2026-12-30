@@ -13,6 +13,23 @@ const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => new URL(m
 assert.equal(urls.length, files.filter((f) => f.endsWith('index.html')).length)
 assert.ok(!files.includes('privacy/index.html'))
 const html = await readFile(root + 'index.html', 'utf8')
+for (const [page, name] of [
+  ['index.html', 'gulovar'],
+  ['blog/staying-completely-anonymous/index.html', 'article'],
+]) {
+  const source = await readFile(root + page, 'utf8')
+  const asset = 'social/' + name + '-1200x630.png'
+  const png = await readFile(root + asset)
+  assert.equal(png.toString('ascii', 1, 4), 'PNG')
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 630)
+  const url = 'https://gulovar.com/' + asset
+  assert.ok(source.includes('property="og:image" content="' + url + '"'))
+  assert.ok(source.includes('name="twitter:image" content="' + url + '"'))
+  assert.match(source, /property="og:image:alt" content="[^"]+"/)
+  assert.match(source, /property="og:image:width" content="1200"/)
+  assert.match(source, /property="og:image:height" content="630"/)
+}
 const walletOrigin = html.match(/connect-src (https:\/\/[^;]+);/)?.[1]
 const titles = new Set()
 const descriptions = new Set()

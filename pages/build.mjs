@@ -50,6 +50,7 @@ for (const name of [
   'gulovar-icon.svg',
   'sentinel.svg',
   'sentinel.webp',
+  'social/gulovar-1200x630.png',
   'mascot/mail.webp',
   'mascot/detective.webp',
   'guides/wallet-code.png',
@@ -65,6 +66,8 @@ for (const name of [
   await mkdir(dirname(dest), { recursive: true })
   await copyFile('public/' + name, dest)
 }
+// The README and the article preview use the same artwork.
+await write('social/article-1200x630.png', await readFile('.github/assets/article-1200x630.png'))
 for (const { path } of routes) {
   if (!/^\/[A-Za-z0-9._/-]*$/.test(path) || path.includes('..')) throw Error(path)
   const dir = path === '/' ? '' : path.slice(1) + '/'
