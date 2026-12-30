@@ -116,6 +116,12 @@ try {
       await mobile.locator('header .wrap').evaluate((el) => getComputedStyle(el).display),
       'flex',
     )
+    // Cover the first screen with the header and hero, including with browser controls visible.
+    for (const height of [874, 670]) {
+      await mobile.setViewportSize({ width: 402, height })
+      const benefits = await mobile.locator('.benefits').boundingBox()
+      assert.ok(benefits.y >= height, 'The next section peeks into the mobile hero')
+    }
     assert.deepEqual(errors, [])
     await mobile.close()
   }

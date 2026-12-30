@@ -557,11 +557,14 @@ footer address {
   }
 }
 @media (max-width: 740px) {
+  :root {
+    --mobile-header-height: 70px;
+  }
   .wrap {
     width: 89%;
   }
   header .wrap {
-    height: 70px;
+    height: var(--mobile-header-height);
   }
   .actions {
     gap: 16px;
@@ -576,16 +579,19 @@ footer address {
     padding: 0 14px;
   }
   .hero {
+    --art-height: clamp(66vw, 38svh, 78vw);
+    --art-top: calc(100% - var(--art-height));
+    /* Keep the sun centered as the landscape scales on tall phones. */
     background:
-      linear-gradient(#00261b 0%, #00261b calc(100% - 66vw), transparent calc(100% - 62vw)),
-      var(--hero-art) 100% 100%/165% auto no-repeat #00261b;
+      linear-gradient(#00261b var(--art-top), transparent calc(var(--art-top) + 1.5vw)),
+      var(--hero-art) calc(75% - 16.25vw) bottom / calc(2.5 * var(--art-height)) auto no-repeat #00261b;
   }
   .hero .wrap {
-    display: block;
-    min-height: 0;
+    display: grid;
+    min-height: calc(100svh - var(--mobile-header-height));
   }
   .intro {
-    padding: 45px 0 calc(65vw + 16px);
+    padding: 45px 0 calc(var(--art-height) + 12px);
     text-align: center;
   }
   .intro h1 {
