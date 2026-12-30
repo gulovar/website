@@ -35,7 +35,7 @@ const summaries: Record<string, string> = {
   principles:
     'How to limit what your editor shares with AI services, reduce storage risks and understand the limits of confidential computing.',
   'confidential-computing':
-    'How Gulovar plans to use AMD SEV-SNP and where encrypted memory protection ends, including software and GPU limitations.',
+    'How Gulovar uses AMD SEV-SNP, remote attestation, disk encryption and mutual TLS, and where that protection ends.',
   errors:
     'Troubleshoot Gulovar gateway errors, sign-in issues, expired keys, connection failures and delayed streaming responses.',
 }
