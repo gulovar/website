@@ -179,6 +179,11 @@
   grid-area: 2/2;
   min-width: 0;
 }
+.model-sources {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
 .results {
   color: #66726b;
   font-size: 13px;

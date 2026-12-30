@@ -63,7 +63,7 @@ export const routes: Route[] = [
     path: '/about',
     title: 'About Gulovar | Privacy in AI',
     description:
-      'Why we’re building Gulovar and how we plan to keep private questions and model responses out of long-term storage.',
+      'Meet the team behind Gulovar, read about our plans for private inference and find out how to apply for a job.',
   },
   {
     path: '/blog',

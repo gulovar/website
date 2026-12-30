@@ -271,6 +271,12 @@ export function Catalogue({ onSelect }: { onSelect: () => void }) {
                 </article>
               ))}
             </div>
+            {!rows && list.length > 0 && (
+              <p className="model-sources">
+                Descriptions come from the publishers’ Hugging Face model cards. Open a model to see its
+                source.
+              </p>
+            )}
             {!list.length && (
               <div className="empty">
                 No models match your filters. <button onClick={clear}>Reset filters</button>

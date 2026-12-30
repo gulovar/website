@@ -1,5 +1,6 @@
 // Sample rates in US cents per million tokens. Size is nominal billions of parameters.
 // Each ID is the original developer’s published Hugging Face repository.
+// Descriptions are excerpts and specs from those model cards.
 // Context (in tokens) and license come from that repository. The gateway has its own, lower limits.
 export const models = [
   {
@@ -12,7 +13,7 @@ export const models = [
     input: 18,
     output: 36,
     use: 'Coding',
-    text: 'Explain a complex function, compare implementations or review a patch.',
+    text: 'Seamless switching between thinking mode (for complex logical reasoning, math, and coding) and non-thinking mode (for efficient, general-purpose dialogue).',
   },
   {
     name: 'Kimi K3.1 Pro',
@@ -24,7 +25,7 @@ export const models = [
     input: 395,
     output: 1580,
     use: 'Reasoning',
-    text: 'Moonshot’s flagship model for reasoning across code, notes and technical specifications.',
+    text: 'Kimi K3.1 Pro delivers substantial improvements in coding, 3D creation, financial research, factual accuracy, and other agentic capabilities.',
   },
   {
     name: 'Qwen3 Coder 480B',
@@ -36,7 +37,7 @@ export const models = [
     input: 165,
     output: 620,
     use: 'Coding',
-    text: 'Trace dependencies across a repository before restructuring a public interface.',
+    text: 'Native support for 256K tokens, extendable up to 1M tokens using Yarn, optimized for repository-scale understanding.',
   },
   {
     name: 'GLM 5.3',
@@ -48,7 +49,7 @@ export const models = [
     input: 225,
     output: 875,
     use: 'Coding',
-    text: 'Plan a migration, identify dependencies and write tests for the changed behavior.',
+    text: 'GLM-5.3 uses the same base model as GLM-5.2 — every gain comes from post-training.',
   },
   {
     name: 'Mistral Large 4',
@@ -60,7 +61,7 @@ export const models = [
     input: 255,
     output: 990,
     use: 'General purpose',
-    text: 'Compare technical documents across languages and explain where they differ.',
+    text: 'Mistral Large 4 unifies instruction following, reasoning, coding, and agentic workflows in a single set of weights.',
   },
   {
     name: 'MiniMax M3',
@@ -72,7 +73,7 @@ export const models = [
     input: 145,
     output: 580,
     use: 'Coding',
-    text: 'Plan a change across packages and identify downstream callers that need updates.',
+    text: 'M3 undergoes mixed-modality training from the very first step, enabling deeper semantic fusion across text, image, and video.',
   },
   {
     name: 'Kimi K2.7 Code',
@@ -84,7 +85,7 @@ export const models = [
     input: 240,
     output: 960,
     use: 'Coding',
-    text: 'Moonshot’s coding model for planning changes across a repository and reviewing patches.',
+    text: 'Kimi K2.7 Code is a coding-focused agentic model built upon Kimi K2.6.',
   },
   {
     name: 'Nemotron 3 Ultra',
@@ -96,7 +97,7 @@ export const models = [
     input: 180,
     output: 640,
     use: 'Reasoning',
-    text: 'Work through a quantitative argument and check it against the underlying data.',
+    text: 'Complex multi-step agents, long-context analysis, and high-accuracy reasoning over code, math, and science.',
   },
   {
     name: 'Qwen3.5 397B',
@@ -108,7 +109,7 @@ export const models = [
     input: 135,
     output: 495,
     use: 'General purpose',
-    text: 'Reconcile technical sources in different languages and explain inconsistencies.',
+    text: 'Gated Delta Networks combined with sparse Mixture-of-Experts deliver high-throughput inference with minimal latency and cost overhead.',
   },
   {
     name: 'Kimi K3',
@@ -120,7 +121,7 @@ export const models = [
     input: 320,
     output: 1280,
     use: 'Reasoning',
-    text: 'Compare architecture proposals against requirements spread across several documents.',
+    text: 'Kimi K3 sustains long engineering sessions, navigates massive repositories, and orchestrates terminal tools.',
   },
   {
     name: 'GLM 5.2',
@@ -132,7 +133,7 @@ export const models = [
     input: 195,
     output: 720,
     use: 'Coding',
-    text: 'Turn a specification into a sequence of patches with a test plan for each one.',
+    text: 'Stronger coding capabilities with multiple thinking effort levels to balance performance and latency.',
   },
   {
     name: 'Kimi K2.5',
@@ -144,7 +145,7 @@ export const models = [
     input: 185,
     output: 740,
     use: 'General purpose',
-    text: 'A Moonshot model for drawing connections between documents and answering follow-up questions.',
+    text: 'Built through continual pretraining on approximately 15 trillion mixed visual and text tokens atop Kimi-K2-Base.',
   },
   {
     name: 'MiMo V2.5',
@@ -156,7 +157,7 @@ export const models = [
     input: 125,
     output: 445,
     use: 'General purpose',
-    text: 'Reconcile conflicting requirements and turn them into a single specification.',
+    text: 'MiMo-V2.5 is a native omnimodal model with strong agentic capabilities, supporting text, image, video, and audio understanding within a unified architecture.',
   },
   {
     name: 'MiniMax M2.7',
@@ -168,7 +169,7 @@ export const models = [
     input: 95,
     output: 360,
     use: 'Coding',
-    text: 'Trace a failing test back to its implementation and propose a fix.',
+    text: 'M2.7 also supports native Agent Teams for multi-agent collaboration with stable role identity and autonomous decision-making.',
   },
   {
     name: 'DeepSeek V4 Flash',
@@ -180,7 +181,7 @@ export const models = [
     input: 80,
     output: 320,
     use: 'Reasoning',
-    text: 'Compare several proposed solutions against the same set of constraints.',
+    text: 'DeepSeek-V4-Flash with 284B parameters (13B activated).',
   },
   {
     name: 'GPT-OSS 120B',
@@ -192,7 +193,7 @@ export const models = [
     input: 65,
     output: 185,
     use: 'Reasoning',
-    text: 'Break a problem into steps and check how each assumption affects the result.',
+    text: 'For production, general purpose, high reasoning use cases that fit into a single 80GB GPU (like NVIDIA H100 or AMD MI300X).',
   },
   {
     name: 'DeepSeek R1 Distill 32B',
@@ -204,7 +205,7 @@ export const models = [
     input: 20,
     output: 40,
     use: 'Reasoning',
-    text: 'A Qwen-based R1 distillation for working through multi-step problems.',
+    text: 'Qwen2.5-32B finetuned with 800k samples curated with DeepSeek-R1.',
   },
   {
     name: 'Mistral Small 3.2',
@@ -216,7 +217,7 @@ export const models = [
     input: 15,
     output: 28,
     use: 'General purpose',
-    text: 'Follow detailed instructions and extract structured information from prose.',
+    text: 'Small-3.2 is better at following precise instructions.',
   },
   {
     name: 'Qwen3 Coder 30B',
@@ -228,7 +229,7 @@ export const models = [
     input: 16,
     output: 32,
     use: 'Coding',
-    text: 'A mixture of experts tuned for software development and repository questions.',
+    text: 'This model supports only non-thinking mode.',
   },
   {
     name: 'GLM 4.7 Flash',
@@ -240,7 +241,7 @@ export const models = [
     input: 16,
     output: 33,
     use: 'Coding',
-    text: 'Work through code changes and turn requirements into implementation steps.',
+    text: 'GLM-4.7-Flash is a 30B-A3B MoE model.',
   },
   {
     name: 'Qwen3 8B',
@@ -252,7 +253,7 @@ export const models = [
     input: 6,
     output: 12,
     use: 'Coding',
-    text: 'A smaller model for scoped edits, documentation and code explanations.',
+    text: "You can add /think and /no_think to user prompts or system messages to switch the model's thinking mode from turn to turn.",
   },
   {
     name: 'Gemma 4 31B',
@@ -264,7 +265,7 @@ export const models = [
     input: 18,
     output: 32,
     use: 'General purpose',
-    text: 'A dense instruction model for questions that draw on several passages.',
+    text: 'Gemma 4 features a context window of up to 256K tokens and maintains multilingual support in over 140 languages.',
   },
   {
     name: 'Nemotron Cascade 3',
@@ -276,7 +277,7 @@ export const models = [
     input: 16,
     output: 34,
     use: 'Reasoning',
-    text: 'Work through a mathematical argument or check the logic behind an algorithm.',
+    text: 'For agentic coding, Cascade 3 supports mini-swe-agent, Claude Code, OpenCode, and OpenHands.',
   },
   {
     name: 'LFM2 24B',
@@ -288,7 +289,7 @@ export const models = [
     input: 11,
     output: 22,
     use: 'General purpose',
-    text: 'A mixture of experts for conversational prompts and information extraction.',
+    text: 'A 24B MoE model with only 2B active parameters per token, fitting in 32 GB of RAM.',
   },
   {
     name: 'Qwen3 1.7B',
@@ -300,7 +301,7 @@ export const models = [
     input: 3,
     output: 6,
     use: 'General purpose',
-    text: 'Classify short messages or normalize a few fields at a time.',
+    text: 'Support of 100+ languages and dialects with strong capabilities for multilingual instruction following and translation.',
   },
   {
     name: 'Kimi Linear 48B',
@@ -312,7 +313,7 @@ export const models = [
     input: 15,
     output: 32,
     use: 'General purpose',
-    text: 'A smaller Moonshot model with hybrid attention for finding details in long documents.',
+    text: 'At its core is Kimi Delta Attention (KDA)—a refined version of Gated DeltaNet that introduces a more efficient gating mechanism.',
   },
   {
     name: 'DeepSeek R1 Distill 14B',
@@ -324,7 +325,7 @@ export const models = [
     input: 10,
     output: 20,
     use: 'Reasoning',
-    text: 'Compare assumptions and trace the steps in a proposed solution.',
+    text: 'Qwen2.5-14B finetuned with 800k samples curated with DeepSeek-R1.',
   },
   {
     name: 'Granite 4.1 3B',
@@ -336,7 +337,7 @@ export const models = [
     input: 4,
     output: 8,
     use: 'Writing',
-    text: 'Transform notes into short summaries and extract action items.',
+    text: 'Granite-4.1-3B comes with enhanced tool calling capabilities, enabling seamless integration with external functions and APIs.',
   },
   {
     name: 'GPT-OSS 20B',
@@ -348,7 +349,7 @@ export const models = [
     input: 10,
     output: 24,
     use: 'Reasoning',
-    text: 'A compact reasoning model for checking calculations and explaining decisions.',
+    text: 'For lower latency, and local or specialized use cases (21B parameters with 3.6B active parameters).',
   },
   {
     name: 'Qwen3 Coder Next',
@@ -360,7 +361,7 @@ export const models = [
     input: 35,
     output: 60,
     use: 'Coding',
-    text: 'A coding specialist for changes spanning multiple files and test cases.',
+    text: 'An open-weight language model designed specifically for coding agents and local development.',
   },
   {
     name: 'Qwen3.8 27B',
@@ -372,7 +373,7 @@ export const models = [
     input: 15,
     output: 30,
     use: 'Coding',
-    text: 'Turn a bug report into a reproducible example and a regression test.',
+    text: 'Native support for image and video understanding, from STEM diagrams and documents to hour-scale videos.',
   },
   {
     name: 'Qwen3 14B',
@@ -384,7 +385,7 @@ export const models = [
     input: 10,
     output: 19,
     use: 'Writing',
-    text: 'Draft and revise technical material across languages.',
+    text: 'Precise integration with external tools in both thinking and unthinking modes.',
   },
   {
     name: 'Qwen3.6 35B',
@@ -396,7 +397,7 @@ export const models = [
     input: 14,
     output: 30,
     use: 'Coding',
-    text: 'Read a stack trace alongside source code and suggest a focused patch.',
+    text: 'The model now handles frontend workflows and repository-level reasoning with greater fluency and precision.',
   },
   {
     name: 'LFM 2.5 1.2B',
@@ -408,7 +409,7 @@ export const models = [
     input: 2,
     output: 4,
     use: 'General purpose',
-    text: 'Parse short instructions and assign labels to incoming text.',
+    text: 'Runs under 1GB of memory with day-one support for llama.cpp, MLX, and vLLM.',
   },
   {
     name: 'Gemma 4 26B',
@@ -420,7 +421,7 @@ export const models = [
     input: 14,
     output: 26,
     use: 'Writing',
-    text: 'Reorganize long passages and prepare alternate versions of a draft.',
+    text: 'By only activating a 4B subset of parameters during inference, the Mixture-of-Experts model runs much faster than its 26B total might suggest.',
   },
   {
     name: 'Qwen3.5 9B',
@@ -432,7 +433,7 @@ export const models = [
     input: 7,
     output: 14,
     use: 'Writing',
-    text: 'Rework technical notes into documentation for a specific audience.',
+    text: 'Expanded support to 201 languages and dialects.',
   },
   {
     name: 'Qwen3 Thinking 30B',
@@ -444,7 +445,7 @@ export const models = [
     input: 17,
     output: 34,
     use: 'Reasoning',
-    text: 'A reasoning variant for weighing alternatives against explicit constraints.',
+    text: 'This model supports only thinking mode.',
   },
   {
     name: 'DeepSeek R1 Distill 1.5B',
@@ -456,7 +457,7 @@ export const models = [
     input: 3,
     output: 6,
     use: 'Reasoning',
-    text: 'A small starting point for evaluating short reasoning prompts.',
+    text: 'Qwen2.5-Math-1.5B finetuned with 800k samples curated with DeepSeek-R1.',
   },
   {
     name: 'Granite 4.0 Micro',
@@ -468,7 +469,7 @@ export const models = [
     input: 4,
     output: 8,
     use: 'General purpose',
-    text: 'Extract dates, names and reference numbers from short business documents.',
+    text: 'Granite 4.0 instruct models feature improved instruction following (IF) and tool-calling capabilities.',
   },
   {
     name: 'Qwen3 4B',
@@ -480,7 +481,7 @@ export const models = [
     input: 4,
     output: 8,
     use: 'Writing',
-    text: 'Rewrite short passages and turn rough notes into clean sentences.',
+    text: 'Substantial gains in long-tail knowledge coverage across multiple languages.',
   },
   {
     name: 'DeepSeek V4 Pro',
@@ -492,7 +493,7 @@ export const models = [
     input: 290,
     output: 1160,
     use: 'Reasoning',
-    text: 'Review a long argument, locate gaps and test conclusions against the supplied evidence.',
+    text: 'In the 1M-token context setting, DeepSeek-V4-Pro requires only 27% of single-token inference FLOPs and 10% of KV cache compared with DeepSeek-V3.2.',
   },
   {
     name: 'MiMo V2.5 Pro',
@@ -504,7 +505,7 @@ export const models = [
     input: 220,
     output: 890,
     use: 'Coding',
-    text: 'Review changes across services and trace the effects of an API migration.',
+    text: 'MiMo-V2.5-Pro is an open-source Mixture-of-Experts (MoE) language model with 1.02T total parameters and 42B active parameters.',
   },
 ]
 
