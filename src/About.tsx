@@ -31,9 +31,14 @@ export function About() {
 
         <h2 id="careers">Careers at Gulovar</h2>
         <p>
-          We’re hiring. If you read specifications for fun, or take things apart to see how they work,
-          we’d probably get along. Write to <a href="mailto:work@gulovar.com">work@gulovar.com</a> and
-          tell us about a problem you couldn’t leave alone.
+          We look for people who cannot leave a problem alone: who take things apart to see how they
+          work, read the specification for fun, and still ask why when everyone else has moved on. This
+          is not about long hours. It is about caring how things really work, and we give you the time to
+          find out.
+        </p>
+        <p>
+          We’re hiring. Write to <a href="mailto:work@gulovar.com">work@gulovar.com</a> and tell us about
+          a problem you couldn’t leave alone.
         </p>
       </div>
     </article>
