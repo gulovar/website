@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Gulovar — East</title>
+  <defs>
+    <clipPath id="disc"><circle cx="50" cy="50" r="50"/></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <path fill="#ff805c" d="M0 0H100V93.716H55L45 50H0Z"/>
+    <path fill="#041c15" d="M-3 54C13 15 49 12 66 31L85 35Q97 36 93 46Q86 61 69 65L74 76L66 74L79 105H-3Z"/>
+    <path fill="#fffae9" d="M-2 49Q8 27 26 19L19 19Q43 8 67 30L82 35Q70 37 58 32L62 36Q49 34 31 53L34 45L-2 74Z"/>
+    <path fill="#041c15" d="M28 55Q13 38 23 33Q35 29 39 43Z"/>
+    <path fill="#497362" d="M28 44Q21 39 26 37Q31 36 32 41Z"/>
+    <path fill="#fffae9" d="M45 37 65 43Q50 55 45 37ZM74 58Q83 54 87 49Q84 56 74 58Z"/>
+    <circle cx="55" cy="41.6" r="3.8" fill="#041c15"/>
+    <path fill="#041c15" d="M81 36Q92 32 95 39Q95 44 89 47L80 41Q77 38 81 36Z"/>
+    <path fill="#fffae9" d="M83 37Q91 35 92 39Z"/>
+    <path stroke="#fffae9" stroke-width="2.35" stroke-linecap="round" fill="none" d="M77 47Q70 48 63 54M77 52Q71 53 67 57"/>
+  </g>
+</svg>

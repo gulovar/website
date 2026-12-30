@@ -1,0 +1,228 @@
+.model-page {
+  padding: 38px 0 84px;
+  min-height: 90vh;
+  color: #19241f;
+  -webkit-font-smoothing: antialiased;
+}
+.model-page a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 480;
+}
+.model-page a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.model-page .back-link {
+  color: var(--muted);
+}
+.model-title,
+.model-id,
+.examples,
+.model-page dl div {
+  display: flex;
+  align-items: center;
+}
+.model-title {
+  gap: 16px;
+  margin: 34px 0 11px;
+}
+.model-title img {
+  opacity: 0.88;
+}
+.model-page h1,
+.model-page h2 {
+  font-family: Inter, sans-serif;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+.model-page h1 {
+  font-size: clamp(28px, 2.7vw, 39px);
+  line-height: 1.22;
+}
+.model-id {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.model-id code {
+  font:
+    380 13px/1.7 'Geist Mono',
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+  color: #50615a;
+}
+.model-id .copy {
+  font-weight: 470;
+  color: var(--link);
+  font-size: 13px;
+  border: 1px solid #d5ded8;
+  border-radius: 6px;
+  padding: 6px 9px;
+}
+.model-id .copy svg {
+  width: 14px;
+}
+.model-page > p {
+  margin-top: 19px;
+  color: #40534a;
+}
+.model-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 28%);
+  column-gap: clamp(48px, 6.6vw, 112px);
+  margin-top: 36px;
+  border-top: 1px solid #dde5e0;
+  padding-top: 34px;
+}
+.model-layout h2 {
+  font-size: 21px;
+}
+.model-layout aside {
+  grid-area: 1/2;
+  border-left: 1px solid #dde5e0;
+  padding-left: clamp(24px, 3vw, 54px);
+  align-self: start;
+  padding-bottom: 12px;
+}
+.model-layout aside h2 {
+  font-size: 17px;
+}
+.model-layout dl {
+  margin: 12px 0 32px;
+}
+.model-layout dl:last-of-type {
+  margin-bottom: 14px;
+}
+.model-layout dl div {
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 8px 0;
+}
+.model-layout dt,
+.model-layout p {
+  color: #516158;
+}
+.model-layout dd {
+  margin: 0;
+  font-weight: 470;
+  font-variant-numeric: tabular-nums;
+}
+.model-layout aside p {
+  font-size: 14px;
+  margin-top: 5px;
+}
+.model-layout section p {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 20px 0;
+}
+.model-layout section p a {
+  font: inherit;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.examples {
+  margin-top: 15px;
+  gap: 24px;
+  border-bottom: 1px solid #dde5e0;
+  flex-wrap: wrap;
+}
+.examples button {
+  color: #53605a;
+  padding: 12px 0;
+  font-weight: 450;
+  font-size: 14px;
+}
+.examples button[aria-pressed='true'] {
+  color: var(--link);
+  box-shadow: 0 2px var(--link);
+}
+.model-page > .model-lede {
+  max-width: 38em;
+  font-size: 19px;
+  line-height: 1.5;
+}
+@media (max-width: 980px) {
+  .model-layout {
+    column-gap: 32px;
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+  .examples {
+    gap: 0 16px;
+  }
+}
+@media (max-width: 850px) {
+  .model-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 25px;
+    padding-top: 25px;
+  }
+  .model-layout aside {
+    border: 0;
+    padding: 0;
+    width: 100%;
+    columns: 2;
+    column-gap: 40px;
+  }
+  .model-layout aside :is(h2, p) {
+    break-after: avoid;
+  }
+  .model-layout aside dl {
+    break-inside: avoid;
+    margin: 8px 0 24px;
+  }
+  .model-layout section {
+    border-top: 1px solid #dde5e0;
+    padding-top: 25px;
+  }
+  .model-id {
+    gap: 9px;
+  }
+}
+@media (max-width: 595px) {
+  .model-page > .model-lede {
+    font-size: 17px;
+  }
+  .model-page {
+    padding: 24px 0 54px;
+  }
+  .model-title {
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .model-title img {
+    width: 30px;
+    height: 30px;
+  }
+  .model-id code {
+    font-size: 12px;
+  }
+  .model-layout aside {
+    columns: 1;
+  }
+  .model-layout aside dl {
+    margin: 8px 0 22px;
+  }
+  .model-layout aside dl:last-of-type {
+    margin: 7px 0;
+  }
+  .model-layout dl div {
+    padding: 5px 0;
+  }
+  .model-layout aside p {
+    margin-top: 6px;
+  }
+  .examples {
+    gap: 0 12px;
+  }
+  .examples button {
+    font-size: 13px;
+  }
+}

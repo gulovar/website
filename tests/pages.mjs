@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict'
+import { readFile, readdir } from 'node:fs/promises'
+import { relative, join } from 'node:path'
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+
+const root = 'dist/'
+const files = (await readdir(root, { recursive: true, withFileTypes: true }))
+  .filter((f) => f.isFile())
+  .map((f) => relative(root, join(f.parentPath, f.name)))
+const sitemap = await readFile(root + 'sitemap.xml', 'utf8')
+const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => new URL(m[1]))
+assert.equal(urls.length, files.filter((f) => f.endsWith('index.html')).length)
+const titles = new Set()
+const descriptions = new Set()
+for (const file of files) {
+  assert.doesNotMatch(
+    file,
+    /(?:^|\/)(?:\.env|\.git|server|dev|node_modules|src|tests)|\.(?:map|sqlite|pem|ts|tsx)$/,
+  )
+  if (!/\.(?:js|html)$/.test(file)) continue
+  const source = await readFile(root + file, 'utf8')
+  assert.doesNotMatch(
+    source,
+    /\/api\/|\/Users\/|gulovar\.mjs|\[legal name not set\]|sk_live_|BEGIN PRIVATE KEY/,
+  )
+  if (!file.endsWith('.html')) continue
+  assert.equal(source.match(/<script/g)?.length, 1, file)
+  assert.match(source, /<script type="module" src="\/assets\/[^"]+" integrity="sha384-/)
+  assert.match(source, /Content-Security-Policy/)
+  assert.doesNotMatch(source, /unsafe-inline|unsafe-eval|<style[ >]| style="/)
+  assert.equal(source.match(/<h1[ >]/g)?.length, 1, file)
+  if (file === '404.html') assert.match(source, /noindex/)
+  else {
+    titles.add(source.match(/<title>(.+?)<\/title>/)[1])
+    descriptions.add(source.match(/name="description" content="([^"]+)"/)[1])
+    assert.ok(
+      source.includes('rel="canonical" href="https://gulovar.com/' + file.slice(0, -10) + '"'),
+      file,
+    )
+  }
+  for (const [, target] of source.matchAll(/(?:src|href)="(\/[^"]*|#[^"]*)"/g)) {
+    const [path, fragment] = target.split('#')
+    const dest = !path ? file : path.slice(1) + (path.endsWith('/') ? 'index.html' : '')
+    assert.ok(files.includes(dest), file + ' → ' + target)
+    if (fragment)
+      assert.ok(
+        (await readFile(root + dest, 'utf8')).includes('id="' + fragment + '"'),
+        file + ' → ' + target,
+      )
+  }
+}
+assert.equal(titles.size, urls.length)
+assert.equal(descriptions.size, urls.length)
+
+const server = await preview({
+  configFile: false,
+  publicDir: false,
+  appType: 'mpa',
+  build: { outDir: root },
+  preview: { host: '127.0.0.1', port: 0 },
+})
+const base = 'http://127.0.0.1:' + server.httpServer.address().port
+const browser = await chromium.launch()
+try {
+  const errors = []
+  const p = await browser.newPage({ reducedMotion: 'reduce' })
+  p.setDefaultTimeout(4500)
+  p.on('pageerror', (err) => errors.push(err.message))
+  p.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text())
+  })
+  await p.route('**/*', (r) => {
+    if (new URL(r.request().url()).origin === base) return r.continue()
+    errors.push(r.request().url())
+    return r.abort()
+  })
+  for (const url of urls) {
+    const response = await p.goto(base + url.pathname)
+    assert.equal(response.status(), 200)
+    await p.locator('main h1').waitFor()
+    assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'), url.href)
+    assert.deepEqual(errors, [], url.pathname + ' ' + errors.join('\n'))
+  }
+  for (const width of [1440, 390, 320]) {
+    await p.setViewportSize({ width, height: 820 })
+    await p.goto(base)
+    await p.getByRole('link', { name: 'Explore models' }).click()
+    await p.getByLabel('Search models').fill('qwen3')
+    await p.locator('.model-card h2 a').first().click()
+    await p.locator('.model-title').waitFor()
+    await p.getByRole('button', { name: 'OpenAI SDK', exact: true }).click()
+    await p.getByText('OpenAI SDK setup guide').click()
+    await p.locator('.docs h1').waitFor()
+    assert.equal(
+      await p.locator('link[rel=canonical]').getAttribute('href'),
+      'https://gulovar.com/docs/sdks/',
+    )
+    await p.reload()
+    await p.locator('.docs h1').waitFor()
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width)
+    assert.deepEqual(errors, [])
+  }
+  console.log(
+    'Checked ' +
+      urls.length +
+      ' static pages, internal links, CSP, metadata, model search and guide navigation.',
+  )
+} finally {
+  await browser.close()
+  await server.close()
+}

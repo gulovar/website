@@ -1,0 +1,71 @@
+.source {
+  position: relative;
+  margin: 16px 0 24px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f4f7f5;
+  color: #1d2b25;
+}
+/* A single command needs no header, so the copy button floats in the corner. */
+.source > .bar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.source > .bar.titled {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 0 6px 0 18px;
+  border-bottom: 1px solid #e2e9e5;
+  font:
+    500 13px/1.4 Inter,
+    sans-serif;
+  color: #5a6d64;
+}
+.source .copy {
+  padding: 8px;
+  border-radius: 6px;
+  color: #6a7a72;
+}
+.source .copy:hover {
+  background: #e4ebe7;
+  color: var(--ink);
+}
+.source .copy span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.source .copy svg {
+  width: 15px;
+  height: 15px;
+}
+.source pre {
+  margin: 0;
+  padding: 15px 18px;
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source .bar:not(.titled) + pre {
+  padding-right: 48px;
+}
+.source :is(pre, code) {
+  font:
+    400 14px/1.7 'Geist Mono',
+    monospace;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+}
+/* Two colors: one for text you might change, one for the language itself. */
+.source .hljs-string {
+  color: #14694c;
+}
+.source .hljs-keyword {
+  color: #a3431f;
+}
+.source .hljs-comment {
+  color: #65756d;
+}

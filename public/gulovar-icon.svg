@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Gulovar</title>
+  <defs>
+    <clipPath id="disc"><circle cx="50" cy="50" r="50"/></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <path fill="#ff805c" d="M0 0H100V93.716H55L45 50H0Z"/>
+    <path fill="#041c15" d="M-3 54Q26 4 67 30L83 35Q99 32 93 46Q86 61 69 65L75 77 66 74 79 105H-3Z"/>
+    <path fill="#fffae9" d="M-2 49Q26 -7 67 29L83 35Q69 38 57 32L63 37Q49 34 31 53L34 45L-2 74Z"/>
+    <path fill="#041c15" d="M28 55Q12 38 23 32Q35 27 39 43Z"/>
+    <path fill="#fffae9" d="M44 36 67 43Q49 58 44 36ZM61 54Q70 46 80 46L62 57Z"/>
+  </g>
+</svg>

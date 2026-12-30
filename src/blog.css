@@ -1,0 +1,121 @@
+.blog {
+  max-width: 1080px;
+  min-height: 74vh;
+  padding-block: clamp(36px, 5vw, 76px) clamp(64px, 8vw, 120px);
+}
+.blog h1 {
+  font-size: clamp(36px, 5vw, 62px);
+  text-wrap: balance;
+  line-height: 1.12;
+  margin-bottom: 0.72em;
+}
+.blog time {
+  color: var(--muted);
+  font-size: 15px;
+}
+.blog img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.blog-entry {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding-block: 36px;
+  border-top: 1px solid var(--border);
+}
+.blog-entry img {
+  aspect-ratio: 1.72;
+  object-fit: cover;
+}
+.blog-entry h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  margin: 12px 0;
+  text-wrap: balance;
+}
+.blog-entry p {
+  color: var(--muted);
+  font-size: 18px;
+}
+.blog-entry:hover .textlink {
+  text-decoration: underline;
+}
+.post-meta,
+.post-meta a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.post-meta {
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.post-meta a {
+  font-weight: 600;
+  color: var(--link);
+}
+.post-meta a:hover {
+  text-decoration: underline;
+}
+.post-copy {
+  max-width: 710px;
+  margin: clamp(28px, 4vw, 52px) auto 0;
+  font-size: clamp(18px, 1.55vw, 20px);
+  line-height: 1.7;
+  color: #2e423b;
+}
+.post-copy code {
+  font:
+    480 1em/1.4 'Geist Mono',
+    monospace;
+  background: #edf4f0;
+  color: var(--pine);
+  padding: 0.06em 0.26em;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.post-copy h2 {
+  margin: 1.8em 0 0.6em;
+  font:
+    660 clamp(25px, 2.4vw, 32px)/1.25 Inter,
+    sans-serif;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.post-copy p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+.post-copy p a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-color: #94baac;
+}
+.post-copy p a:hover {
+  text-decoration-color: currentColor;
+}
+.post-copy blockquote {
+  border-left: 4px solid var(--coral);
+  margin: 1.5em 0;
+  padding-left: 1.25em;
+  font-weight: 550;
+}
+@media (max-width: 800px) {
+  .blog-entry {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-block: 24px;
+  }
+  .blog-entry img {
+    aspect-ratio: 2;
+  }
+  .post-cover {
+    aspect-ratio: 1.5;
+    object-fit: cover;
+  }
+}
