@@ -62,37 +62,6 @@ const faq = [
   ],
 ] as const
 
-function Uncensored() {
-  return (
-    <section className="block mission" id="uncensored">
-      <div className="wrap split">
-        <div>
-          <h2>Models that answer</h2>
-          <Link className="textlink" to="/legal/acceptable-use">
-            What you can use them for <ArrowRight size={17} />
-          </Link>
-        </div>
-        <div>
-          <p>
-            Most models are trained to refuse certain subjects. They often can’t tell a security
-            researcher from an attacker, or a novelist from someone making a threat, so they turn all of
-            them away.
-          </p>
-          <p>
-            We offer abliterated models. Abliteration finds the part of a model that produces refusals
-            and removes it. The rest of the model stays largely the same.
-          </p>
-          <p>
-            An abliterated model can still decline, and it can still be wrong. It is also less likely to
-            warn you when something is dangerous, so check what matters. The law still applies, and so
-            does our acceptable use policy.
-          </p>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 function Privacy() {
   return (
     <section className="block mission" id="privacy">
@@ -330,7 +299,6 @@ export function App({ missingPage }: { missingPage?: boolean }) {
                 </div>
               </div>
             </section>
-            <Uncensored />
             <Features />
             <Privacy />
             <ConfidentialComputing />
