@@ -38,13 +38,6 @@ header:not(.compact) nav [aria-current] {
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.about-story h3 {
-  margin-top: 1.5em;
-  font-size: clamp(20px, 1.6vw, 23px);
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 .about-story p {
   margin-top: 1em;
   font-size: clamp(17px, 1.4vw, 19px);

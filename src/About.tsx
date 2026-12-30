@@ -27,7 +27,6 @@ export function About() {
           Our gateway already uses confidential computing. The next step is to extend that protection to
           the GPUs that run the models.
         </p>
-        <h3>What protects the gateway today</h3>
         <p>
           Your question travels over an encrypted connection. Our gateway decrypts it inside a
           confidential virtual machine. We use AMD SEV-SNP to give that machine a trusted execution
@@ -43,7 +42,6 @@ export function About() {
           remote attestation. It can tell us if the measured code changed before launch. It can’t tell us
           whether that code has a bug or what it does afterwards.
         </p>
-        <h3>Why the GPU needs its own protection</h3>
         <p>
           The GPU has its own memory, outside the CPU’s protection. For example, many models keep a
           key-value cache there. It holds values calculated from your prompt and the answer so far, so
