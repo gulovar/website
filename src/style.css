@@ -492,24 +492,16 @@ footer address {
   }
   header nav {
     display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--pine);
-    padding: 10px 5% 22px;
-    box-shadow: 0 16px 18px #01150e29;
-  }
-  header nav.open {
-    display: grid;
-    gap: 0;
-  }
-  header nav a {
-    padding: 14px 0;
-    border-top: 1px solid #ffffff26;
   }
   .menu {
     display: flex;
+    width: 42px;
+    height: 42px;
+    margin-right: -9px;
+    border-radius: 50%;
+  }
+  .menu:active {
+    background-color: #708e8026;
   }
   .intro {
     padding: 18px 0 92px;
@@ -863,11 +855,6 @@ p.fine {
   }
   .compact .actions {
     margin-left: auto;
-  }
-}
-@media (max-width: 960px) {
-  .compact nav a {
-    border-color: var(--border);
   }
 }
 @media (max-width: 480px) {

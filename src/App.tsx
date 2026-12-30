@@ -2,7 +2,21 @@ import { Link } from './Link'
 import { useLocation } from 'react-router'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { postByPath } from './blog/posts'
-import { ArrowRight, LockKeyhole, Mail, Menu, X, Plus } from 'lucide-react'
+import {
+  ArrowRight,
+  LockKeyhole,
+  Mail,
+  Menu,
+  Plus,
+  BookOpen,
+  Boxes,
+  ChevronRight,
+  CircleHelp,
+  Info,
+  Newspaper,
+  ShieldCheck,
+} from 'lucide-react'
+import { NavigationSheet } from './MobileNavigation'
 import { Features } from './Features'
 import { About } from './About'
 import { Footer } from './Footer'
@@ -19,8 +33,6 @@ const Legal = lazy(() => import('./Legal').then((m) => ({ default: m.Legal })))
 const Docs = lazy(() => import('./Docs').then((m) => ({ default: m.Docs })))
 const Blog = lazy(() => import('./Blog').then((m) => ({ default: m.Blog })))
 
-const links = ['Models', 'Privacy', 'Docs', 'Blog', 'About', 'FAQ']
-const sections = ['Privacy', 'FAQ']
 const faq = [
   [
     'Can I use the API today?',
@@ -175,14 +187,10 @@ export function App({ missingPage }: { missingPage?: boolean }) {
     setMenu(false)
     setPanel(session ? 'wallet' : 'create')
   }
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenu(false)
-    }
-    window.addEventListener('keydown', key)
-
-    return () => window.removeEventListener('keydown', key)
-  }, [])
+  const unlock = () => {
+    setMenu(false)
+    setPanel('unlock')
+  }
   const modelList = /^\/models\/?$/.test(pathname)
   const previousPath = useRef(pathname)
   const catalogueScroll = useRef(0)
@@ -198,42 +206,39 @@ export function App({ missingPage }: { missingPage?: boolean }) {
     previousPath.current = pathname
     setMenu(false)
   }, [pathname, hash, routeKey, library, modelList])
-  const nav = links.map((link) => (
-    <Link
-      key={link}
-      to={(sections.includes(link) ? '/#' : '/') + link.toLowerCase()}
-      aria-current={
-        (link === 'Models' && library) ||
-        (link === 'Docs' && docs) ||
-        (link === 'About' && about) ||
-        (link === 'Blog' && blog)
-          ? 'page'
-          : undefined
-      }
-      onClick={() => setMenu(false)}
-    >
-      {link}
-    </Link>
-  ))
+  const links = [
+    { title: 'Models', to: '/models', current: library, icon: Boxes },
+    { title: 'Privacy', to: '/#privacy', current: home && hash === '#privacy', icon: ShieldCheck },
+    { title: 'Docs', to: '/docs', current: docs, icon: BookOpen },
+    { title: 'Blog', to: '/blog', current: blog, icon: Newspaper },
+    { title: 'About', to: '/about', current: about, icon: Info },
+    { title: 'FAQ', to: '/#faq', current: home && hash === '#faq', icon: CircleHelp },
+  ]
+  const navigation = (mobile: boolean) => (
+    <nav aria-label="Main">
+      {links.map(({ title, to, current, icon: Icon }) => (
+        <Link
+          key={to}
+          to={to}
+          aria-current={current ? (to.includes('#') ? 'location' : 'page') : undefined}
+        >
+          {mobile && <Icon size={21} />}
+          {title}
+          {mobile && <ChevronRight size={18} />}
+        </Link>
+      ))}
+    </nav>
+  )
   return (
     // Keep the previous page visible until the next route and its lazy imports are ready.
     <Suspense>
       <header id="home" className={home || about ? undefined : 'compact'}>
         <div className="wrap">
           <Brand />
-          <nav className={menu ? 'open' : ''} id="navigation" aria-label="Main">
-            {nav}
-          </nav>
+          {navigation(false)}
           <div className="actions">
             {!session && (
-              <button
-                className="returning"
-                aria-label="Unlock wallet"
-                onClick={() => {
-                  setPanel('unlock')
-                  setMenu(false)
-                }}
-              >
+              <button className="returning" aria-label="Unlock wallet" onClick={unlock}>
                 <LockKeyhole size={17} />
                 <span>Unlock wallet</span>
               </button>
@@ -245,14 +250,29 @@ export function App({ missingPage }: { missingPage?: boolean }) {
               className="menu"
               aria-label="Menu"
               aria-expanded={menu}
-              aria-controls="navigation"
-              onClick={() => setMenu(!menu)}
+              aria-haspopup="dialog"
+              onClick={() => setMenu(true)}
             >
-              {menu ? <X /> : <Menu />}
+              <Menu />
             </button>
           </div>
         </div>
       </header>
+      {menu && (
+        <NavigationSheet kind="main" label="Main menu" title={<Brand />} close={() => setMenu(false)}>
+          {navigation(true)}
+          <div className="menu-actions">
+            <button className="btn small" onClick={start}>
+              {session ? 'My wallet' : 'Get started'} <ArrowRight size={17} />
+            </button>
+            {!session && (
+              <button className="menu-unlock" onClick={unlock}>
+                <LockKeyhole size={16} /> Unlock wallet
+              </button>
+            )}
+          </div>
+        </NavigationSheet>
+      )}
       <main>
         {!home && (
           <div className="beta-notice">

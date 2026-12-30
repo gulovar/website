@@ -1,0 +1,210 @@
+dialog.nav-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 500px);
+  max-width: none;
+  max-height: 88dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  background: #fffefa;
+  color: #102f26;
+  box-shadow: 0 12px 48px #011b1440;
+  --enter: 24px;
+}
+.nav-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.nav-sheet::backdrop {
+  background: rgb(2 21 15 / 52%);
+  backdrop-filter: blur(4px);
+}
+.sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 14px 18px 14px 24px;
+  border-bottom: 1px solid #e1e9e3;
+}
+.nav-sheet .sheet-heading h2 {
+  padding: 0;
+  font:
+    760 22px/1.2 Jakarta,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.sheet-close {
+  width: 42px;
+  height: 42px;
+  background: #ecf2ed;
+  border-radius: 50%;
+}
+.sheet-close:hover {
+  background: #dce8df;
+}
+.sheet-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scroll-padding: 12px;
+}
+.nav-sheet nav {
+  padding: 10px 14px;
+}
+.nav-sheet nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  border-radius: 11px;
+  min-height: 46px;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+.nav-sheet nav a svg:last-child {
+  margin-left: auto;
+  color: #839b90;
+}
+.nav-sheet nav a:focus-visible {
+  outline-offset: -2px;
+}
+.nav-pages nav {
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.nav-pages h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #537365;
+  font:
+    680 12px/1.4 Inter,
+    sans-serif;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  padding: 23px 14px 8px;
+}
+.nav-pages nav > div:first-child h3 {
+  padding-top: 10px;
+}
+.nav-pages h3::after {
+  content: '';
+  height: 1px;
+  background: #dfe8df;
+  flex: 1;
+}
+.nav-pages nav a:hover {
+  background: #eff5ef;
+}
+.nav-pages nav a[aria-current] {
+  background: #103d30;
+  color: var(--ivory);
+  font-weight: 620;
+}
+.nav-pages nav a[aria-current] svg {
+  color: var(--coral);
+  stroke-width: 2.6;
+}
+
+dialog.nav-main {
+  inset: 0 0 auto;
+  --enter: -24px;
+  background: #00261b;
+  color: var(--ivory);
+  border-radius: 0 0 24px 24px;
+  max-height: 95dvh;
+}
+.nav-main .sheet-heading {
+  padding: 14px 16px 14px 22px;
+  border-color: #ffffff20;
+}
+.nav-main .brand {
+  font-size: 23px;
+  gap: 8px;
+}
+.nav-main .sheet-close {
+  background: #ffffff14;
+}
+.nav-main .sheet-close:hover {
+  background: #ffffff24;
+}
+.nav-main nav {
+  padding: 12px 12px 0;
+}
+.nav-main nav a {
+  padding-inline: 16px;
+  min-height: clamp(48px, 8svh, 59px);
+  font-size: 18px;
+  font-weight: 570;
+}
+.nav-main nav a svg:first-child {
+  color: #b7d1c3;
+  stroke-width: 1.7;
+}
+.nav-main nav a:hover,
+.nav-main nav a[aria-current] {
+  background: #ffffff0f;
+}
+.nav-main nav a[aria-current],
+.nav-main nav a[aria-current] svg {
+  color: var(--coral);
+}
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 24px;
+  min-height: clamp(126px, 40vw, 172px);
+  background:
+    linear-gradient(#00261b, transparent 2%),
+    linear-gradient(90deg, #00261b 25%, transparent 57%),
+    url('/sentinel.svg') right bottom / auto 100% no-repeat;
+}
+.nav-main .menu-unlock {
+  height: 44px;
+  gap: 8px;
+  padding-inline: 7px;
+  font-size: 14px;
+  font-weight: 550;
+}
+@media (max-width: 375px) {
+  .menu-actions {
+    padding-inline: 18px;
+  }
+  .menu-actions .btn.small {
+    padding-inline: 14px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .nav-main .menu-unlock {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 540px) {
+  dialog.nav-main {
+    margin: 16px 4vw 0 auto;
+    border-radius: 22px;
+    max-height: calc(100dvh - 32px);
+    width: 420px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-sheet[open] {
+    animation: sheet-in 180ms ease-out;
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--enter));
+    }
+  }
+}

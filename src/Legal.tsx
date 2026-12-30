@@ -1,5 +1,6 @@
-import { Link, routePath } from './Link'
-import { useLocation, useNavigate } from 'react-router'
+import { Link } from './Link'
+import { PagePicker } from './MobileNavigation'
+import { useLocation } from 'react-router'
 import { Text } from './Docs'
 import { legalByPath, legalPages } from './legal/pages'
 import { walletOrigin } from './wallet'
@@ -16,7 +17,6 @@ const pages = Object.fromEntries(
 
 export function Legal() {
   const { pathname, hash } = useLocation()
-  const navigate = useNavigate()
   const { name, path } = legalByPath(pathname)!
   const page = pages[name]
   return (
@@ -31,17 +31,7 @@ export function Legal() {
               </Link>
             ))}
           </div>
-          <select
-            aria-label="Legal page"
-            value={path}
-            onChange={(e) => navigate(routePath(e.target.value))}
-          >
-            {legalPages.map((p) => (
-              <option key={p.path} value={p.path}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <PagePicker label="Company and legal" items={legalPages} value={path} />
         </div>
       </aside>
       <article>

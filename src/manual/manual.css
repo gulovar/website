@@ -84,7 +84,7 @@
     13px Inter,
     sans-serif;
 }
-.docs-menu select {
+.page-picker {
   display: none;
 }
 
@@ -253,7 +253,6 @@
 }
 
 /* Controls and screenshots */
-.docs select,
 .finder input {
   border-color: #cfd7d3;
   border-radius: 8px;
@@ -394,17 +393,39 @@
   }
   .docs .doc-search {
     order: 2;
+    border-radius: 11px;
+    color: #103d30;
     width: 46px;
     height: 46px;
     justify-content: center;
     gap: 0;
     font-size: 0;
   }
-  .docs-menu select {
-    display: block;
+  .page-picker {
+    display: flex;
     flex: 1;
     min-width: 0;
-    margin: 0;
+    height: 46px;
+    gap: 11px;
+    padding: 0 14px;
+    border: 1px solid #d5e3db;
+    border-radius: 11px;
+    color: #103d30;
+    background: #f2f7f3;
+    font-weight: 580;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .page-picker span {
+    flex: 1;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .page-picker:is(:hover, :active, [aria-expanded='true']) {
+    background: #e5f1e9;
+    border-color: #aac6b9;
   }
   .docs article h1 {
     font-size: 29px;

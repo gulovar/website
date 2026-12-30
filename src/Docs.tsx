@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, routePath } from './Link'
-import { useLocation, useNavigate } from 'react-router'
+import { Link } from './Link'
+import { PagePicker } from './MobileNavigation'
+import { useLocation } from 'react-router'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
@@ -11,6 +12,7 @@ import { Code } from './manual/Code'
 import { pages, byPath, expand } from './manual'
 import './manual/manual.css'
 
+const guideLinks = pages.map(({ title, path, group }) => ({ label: title, path, group }))
 const documents = pages.flatMap((p) => [
   { path: p.path, title: p.title, group: p.group, text: p.lead },
   ...p.parts.map((s) => ({ path: p.path + '#' + s.id, title: s.label, group: p.title, text: s.body })),
@@ -136,7 +138,6 @@ export function Text({ content, state }: { content: string; state?: { model: str
 
 export function Docs() {
   const { pathname, hash } = useLocation()
-  const navigate = useNavigate()
   const [search, show] = useState(false)
   const page = byPath(pathname)
   const model = useSelected()
@@ -200,7 +201,7 @@ export function Docs() {
       <aside className="docs-menu" aria-label="Documentation">
         <div ref={menu}>
           <button aria-label="Search docs" className="doc-search" onClick={() => show(true)}>
-            <Search size={16} />
+            <Search size={19} />
             Search docs <kbd>Ctrl / ⌘ K</kbd>
           </button>
           {pages.map(({ path, title, group }, i) => (
@@ -211,28 +212,7 @@ export function Docs() {
               </Link>
             </div>
           ))}
-          <select
-            aria-label="Documentation page"
-            value={page.path}
-            onChange={(e) => navigate(routePath(e.target.value), { state })}
-          >
-            {[...new Set(pages.map((p) => p.group))].map((group) => {
-              const options = pages
-                .filter((p) => p.group === group)
-                .map((p) => (
-                  <option key={p.path} value={p.path}>
-                    {p.title}
-                  </option>
-                ))
-              return group ? (
-                <optgroup key={group} label={group}>
-                  {options}
-                </optgroup>
-              ) : (
-                options
-              )
-            })}
-          </select>
+          <PagePicker label="Documentation" items={guideLinks} value={page.path} state={state} />
         </div>
       </aside>
       <article>
