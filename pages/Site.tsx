@@ -44,7 +44,7 @@ export const routes: Route[] = [
     path: '/',
     title: 'Gulovar | Uncensored open-weight models, in private',
     card: {
-      title: 'Gulovar: Ask the real question. Get an answer.',
+      title: 'Gulovar: Think it through. In private.',
       description:
         'Uncensored open-weight models behind one private API. No email, no tracking, zero data retention.',
       image: '/social/gulovar-1200x630.png',

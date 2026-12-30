@@ -310,9 +310,9 @@ export function App({ missingPage }: { missingPage?: boolean }) {
               <div className="wrap">
                 <div className="intro">
                   <h1>
-                    Ask the real question.
+                    Think it through.
                     <br />
-                    <span>Get an answer.</span>
+                    <span>In private.</span>
                   </h1>
                   <p>
                     Uncensored open-weight models behind one private API.
