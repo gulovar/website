@@ -75,6 +75,30 @@ try {
     errors.push(r.request().url())
     return r.abort()
   })
+  // The policy upgrades HTTP subresources to HTTPS. Integrity checks on the
+  // upgraded stylesheet need CORS even though its hostname is unchanged.
+  for (const javaScriptEnabled of [false, true]) {
+    const mobile = await browser.newPage({ javaScriptEnabled, viewport: { width: 402, height: 874 } })
+    mobile.on('pageerror', (err) => errors.push(err.message))
+    mobile.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text())
+    })
+    await mobile.route('**/*', async (route) => {
+      const url = new URL(route.request().url())
+      assert.equal(url.hostname, 'gulovar.com')
+      const resource = root + (url.pathname === '/' ? 'index.html' : url.pathname.slice(1))
+      await route.fulfill({ path: resource, headers: { 'Access-Control-Allow-Origin': '*' } })
+    })
+    await mobile.goto('http://gulovar.com/?test=1#home', { waitUntil: 'commit' })
+    if (javaScriptEnabled) await mobile.waitForURL('https://gulovar.com/?test=1#home')
+    await mobile.waitForLoadState('load')
+    assert.equal(
+      await mobile.locator('header .wrap').evaluate((el) => getComputedStyle(el).display),
+      'flex',
+    )
+    assert.deepEqual(errors, [])
+    await mobile.close()
+  }
   for (const url of urls) {
     const response = await p.goto(base + url.pathname)
     assert.equal(response.status(), 200)

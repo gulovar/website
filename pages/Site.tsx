@@ -106,13 +106,13 @@ export function Site({ script, style }: { script: Asset; style: Asset }) {
         ) : (
           <meta name="robots" content="noindex" />
         )}
-        <link rel="stylesheet" href={style.url} integrity={style.integrity} />
+        <link rel="stylesheet" href={style.url} integrity={style.integrity} crossOrigin="anonymous" />
       </head>
       <body>
         <div id="root">
           <App missingPage={!route} />
         </div>
-        <script type="module" src={script.url} integrity={script.integrity} />
+        <script type="module" src={script.url} integrity={script.integrity} crossOrigin="anonymous" />
       </body>
     </html>
   )
