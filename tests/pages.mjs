@@ -40,6 +40,11 @@ for (const file of files) {
   )
   if (!/\.(?:js|html)$/.test(file)) continue
   const source = await readFile(root + file, 'utf8')
+  assert.doesNotMatch(source, /api\.example\.invalid|api\.gulovar\.com\/v1(?:beta)?\/v1/)
+  if (file === 'docs/index.html' || file === 'docs/sdks/index.html') {
+    assert.ok(source.includes('https://api.gulovar.com/v1</code>'), file)
+    assert.ok(source.includes('https://api.gulovar.com/v1beta</code>'), file)
+  }
   assert.doesNotMatch(source, /\/Users\/|gulovar\.mjs|\[legal name not set\]|sk_live_|BEGIN PRIVATE KEY/)
   if (!walletOrigin || !file.endsWith('.js')) assert.doesNotMatch(source, /\/api\//)
   if (!file.endsWith('.html')) continue

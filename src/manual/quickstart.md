@@ -12,7 +12,13 @@ The [Gulovar CLI repository](https://github.com/gulovar/cli) contains the source
 
 ## Step 3: Sign in
 
-The examples use `{{base}}` as a placeholder. Replace it with the API endpoint provided for the closed beta. Never send credentials to this documentation site.
+The Gulovar CLI uses `{{base}}` by default. Sign in from your terminal. Never send credentials to this documentation site.
+
+```sh
+gulovar auth login
+```
+
+For the beta API, set your SDK or editor’s base URL to `{{beta}}`. The CLI uses `/v1` for sign-in and chat.
 
 See the [CLI guide](/docs/cli) for sign-in and client examples.
 

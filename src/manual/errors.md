@@ -16,7 +16,7 @@ Find out what went wrong and fix it.
 
 ## Connection problems
 
-Start by listing the models. This checks whether the client can reach the server.
+Start by listing the models. This checks the CLI’s connection to the default API. If you’re using the beta API in an editor or SDK, also check that its base URL is `{{beta}}`.
 
 ```sh
 export GULOVAR_BASE_URL='{{base}}'

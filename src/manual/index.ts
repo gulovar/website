@@ -10,13 +10,10 @@ const sections = [
   ['Privacy', 'principles', 'retention', 'confidential-computing'],
   ['Reference', 'errors'],
 ]
+const apiOrigin = 'https://api.gulovar.com'
+export const apiBase = apiOrigin + '/v1'
 export function expand(s: string, model: string) {
-  const origin = 'https://api.example.invalid'
-  return s
-    .replaceAll('{{base}}', origin + '/v1')
-    .replaceAll('{{origin}}', origin)
-    .replaceAll('{{model}}', model)
-    .replaceAll('{{alias}}', alias(model))
+  return s.replaceAll('{{model}}', model).replaceAll('{{alias}}', alias(model))
 }
 export const slug = (label: string) =>
   label
@@ -36,7 +33,10 @@ export function parse(source: string) {
 export const pages = sections.flatMap(([group, ...names]) =>
   names.map((name) => {
     const path = name === 'quickstart' ? '/docs' : '/docs/' + name
-    return { group, path, name, ...parse(files['./' + name + '.md']) }
+    const source = files['./' + name + '.md']
+      .replaceAll('{{base}}', apiBase)
+      .replaceAll('{{beta}}', apiOrigin + '/v1beta')
+    return { group, path, name, ...parse(source) }
   }),
 )
 export const byPath = (path: string) =>

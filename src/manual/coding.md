@@ -14,6 +14,8 @@ Most editors have a setting for a custom provider that is compatible with OpenAI
 
 Some editors want the full endpoint instead of a base URL. In that case, use `{{base}}/chat/completions`.
 
+For the beta API, use `{{beta}}` as the base URL or `{{beta}}/chat/completions` as the full endpoint.
+
 ## Step 2: Add an API key
 
 Use the editor’s secret storage for the API key. Keep it out of project files and version control.
@@ -37,7 +39,7 @@ The `openai/` in front of the model ID tells Aider which kind of API to use. Aid
 
 ## Editors built for the Anthropic API
 
-These editors use the Messages format, and Gulovar supports that too. Set the base URL to `{{origin}}`. Editors don’t agree on whether the base URL includes `/v1`, so if you get error `404`, try `{{base}}`.
+The Messages endpoint is `{{base}}/messages`. If your editor appends `/messages`, set the base URL to `{{base}}`. If it appends `/v1/messages`, omit the trailing `/v1` from the base URL.
 
 ## What works
 

@@ -6,6 +6,8 @@ The `gulovar` command does two things. It signs you in, and it lets you ask a qu
 
 ## Sign in
 
+The CLI connects to `{{base}}` by default. It accepts `/v1` only. To use the beta API, configure a [compatible SDK](/docs/sdks).
+
 ```sh
 gulovar auth login
 ```

@@ -30,6 +30,8 @@ OpenCode reads its settings from a file in your project. Save this one:
 }
 ```
 
+For the beta API, set `baseURL` to `{{beta}}`. This applies to both versions of the configuration on this page.
+
 Now run `gulovar auth login`, and start OpenCode the way you always do. Your Gulovar model is already selected.
 
 The file tells OpenCode where to find your API key, but the key itself isn’t in there, so it’s safe to commit. OpenCode reads the key when it starts. After an hour the key expires, and you need to sign in again and restart OpenCode.

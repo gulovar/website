@@ -22,6 +22,8 @@ command = "gulovar"
 args = ["api-key"]
 ```
 
+For the beta API, set `base_url` to `{{beta}}` in the profile.
+
 Then sign in, and start Codex with the profile:
 
 ```sh

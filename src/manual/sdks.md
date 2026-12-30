@@ -8,7 +8,7 @@ Gulovar works with any OpenAI SDK. You only change three settings.
 | API key  | A temporary key from the [CLI](/docs/cli) |
 | Model    | An ID from the [model library](/models)   |
 
-This guide uses Python. In another language the names look a little different, but the three settings are the same.
+For the beta API, set `base_url` to `{{beta}}` in the Python example below. In other languages the setting names may differ.
 
 ## Step 1: Install the SDK
 

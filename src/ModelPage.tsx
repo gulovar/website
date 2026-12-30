@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from './Link'
 import { ArrowLeft, ArrowUpRight, ArrowRight } from 'lucide-react'
 import { Code } from './manual/Code'
-import { pages, expand } from './manual'
+import { apiBase, pages, expand } from './manual'
 import { CopyButton } from './ui'
 import type { models } from './models.js'
 import './model.css'
@@ -47,7 +47,7 @@ export default function ModelPage({ model, mark, size, input, output }: Props) {
   const guide = pages.find((page) => page.name === name)!
   const code =
     active === 0
-      ? `export GULOVAR_BASE_URL='{{base}}'
+      ? `export GULOVAR_BASE_URL='${apiBase}'
 gulovar auth login
 gulovar chat -m {{alias}} 'Explain DNS in one sentence.'`
       : guide.raw
@@ -134,7 +134,7 @@ gulovar chat -m {{alias}} 'Explain DNS in one sentence.'`
                 <Link state={state} to="/docs/cli">
                   Gulovar CLI
                 </Link>{' '}
-                and configure a trusted API endpoint before running this example.
+                before running this example.
               </>
             ) : (
               instruction
