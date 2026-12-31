@@ -25,6 +25,7 @@ import { Catalogue } from './Catalogue'
 import { legalByPath } from './legal/pages'
 import type { Panel } from './Account'
 import type { Session } from './wallet'
+import sentinel from '../public/sentinel.svg?raw'
 import './style.css'
 
 const Account = lazy(() => import('./Account').then((m) => ({ default: m.Account })))
@@ -61,6 +62,51 @@ const faq = [
     'Our design calls for processing prompts and answers in memory without keeping transcripts. Your editor or terminal may keep a local history.',
   ],
 ] as const
+
+function HeroArt() {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const art = ref.current!
+    const mobile = matchMedia('(max-width: 740px), (hover: none)')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const reset = () => art.classList.remove('lifting-paw')
+    let ready = false
+    // Trigger once per downward pass. Ignore clipping below the fold on short screens.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.boundingClientRect.top >= 0) {
+            ready = true
+          } else if (ready && entry.intersectionRatio < 0.9) {
+            ready = false
+            if (entry.intersectionRatio > 0 && mobile.matches && !reduced.matches) {
+              art.classList.add('lifting-paw')
+            }
+          }
+        }
+      },
+      { rootMargin: '0px 0px 100% 0px', threshold: [0.9, 1] },
+    )
+    observer.observe(art.parentElement!)
+    reduced.addEventListener('change', reset)
+    return () => {
+      observer.disconnect()
+      reduced.removeEventListener('change', reset)
+    }
+  }, [])
+
+  return (
+    <div
+      ref={ref}
+      className="hero-art"
+      aria-hidden="true"
+      onPointerEnter={(event) => event.currentTarget.classList.add('lifting-paw')}
+      onAnimationEnd={(event) => event.currentTarget.classList.remove('lifting-paw')}
+      dangerouslySetInnerHTML={{ __html: sentinel }}
+    />
+  )
+}
 
 function Privacy() {
   return (
@@ -276,6 +322,7 @@ export function App({ missingPage }: { missingPage?: boolean }) {
         ) : (
           <>
             <section className="hero">
+              <HeroArt />
               <div className="wrap">
                 <div className="intro">
                   <h1>
