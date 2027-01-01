@@ -25,7 +25,8 @@ jobs:
       - run: npm run check
       - run: npm run build
         env:
-          VITE_WALLET_ORIGIN: ${{ vars.VITE_WALLET_ORIGIN }}
+          # The variable only switches the wallet on. It can't send codes elsewhere.
+          VITE_WALLET_ORIGIN: ${{ vars.VITE_WALLET_ORIGIN && 'https://api.gulovar.com' || '' }}
       - run: npx --no-install playwright install --with-deps chromium --only-shell
       - run: npm test
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
