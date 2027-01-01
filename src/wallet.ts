@@ -21,6 +21,18 @@ type Responses = {
   delete: { deleted: true }
 }
 
+// Route of each action under the gateway's /v1/wallet/ prefix.
+const routes: Record<keyof Responses, string> = {
+  create: 'create',
+  activate: 'activate',
+  unlock: 'sessions/create',
+  account: 'balance',
+  revoke: 'keys/revoke',
+  redeem: 'vouchers/redeem',
+  lock: 'sessions/end',
+  delete: 'delete',
+}
+
 export class SessionExpired extends Error {}
 
 export async function walletRequest<T extends keyof Responses>(
@@ -29,7 +41,7 @@ export async function walletRequest<T extends keyof Responses>(
   token?: string,
 ): Promise<Responses[T]> {
   if (!walletOrigin) throw Error('Wallet service unavailable.')
-  const res = await fetch(walletOrigin + '/api/' + action, {
+  const res = await fetch(walletOrigin + '/v1/wallet/' + routes[action], {
     method: 'POST',
     credentials: 'omit',
     redirect: 'error',

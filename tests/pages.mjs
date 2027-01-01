@@ -46,7 +46,7 @@ for (const file of files) {
     assert.ok(source.includes('https://api.gulovar.com/v1beta</code>'), file)
   }
   assert.doesNotMatch(source, /\/Users\/|gulovar\.mjs|\[legal name not set\]|sk_live_|BEGIN PRIVATE KEY/)
-  if (!walletOrigin || !file.endsWith('.js')) assert.doesNotMatch(source, /\/api\//)
+  if (!walletOrigin || !file.endsWith('.js')) assert.doesNotMatch(source, /\/v1\/wallet\//)
   if (!file.endsWith('.html')) continue
   assert.match(source, /mailto:beta@gulovar\.com/)
   assert.doesNotMatch(source, /href="\/privacy\/?["#]|\{\{\w+\}\}/)
@@ -202,20 +202,22 @@ try {
     const responses = {
       create: { code: 'TEST-CODE', secret: 'Example only', uri: 'Documentation example' },
       activate: session,
-      unlock: session,
-      account: info,
-      redeem: { ...info, balance: 5 },
-      lock: { locked: true },
-      revoke: info,
+      'sessions/create': session,
+      balance: info,
+      'vouchers/redeem': { ...info, balance: 5 },
+      'sessions/end': { locked: true },
+      'keys/revoke': info,
       delete: { deleted: true },
     }
-    await p.route(walletOrigin + '/api/**', (route) => {
+    const prefix = '/v1/wallet/'
+    await p.route(walletOrigin + prefix + '**', (route) => {
       const req = route.request()
-      const action = new URL(req.url()).pathname.split('/').pop()
+      const action = new URL(req.url()).pathname.slice(prefix.length)
+      assert.ok(action in responses, action)
       assert.equal(req.method(), 'POST')
-      if (['activate', 'unlock'].includes(action))
+      if (['activate', 'sessions/create'].includes(action))
         assert.deepEqual(req.postDataJSON(), { code: 'TEST-CODE', otp: '123456' })
-      if (!['create', 'activate', 'unlock'].includes(action))
+      if (!['create', 'activate', 'sessions/create'].includes(action))
         assert.equal(req.headers().authorization, 'Bearer test-session')
       return route.fulfill({ json: responses[action], headers: { 'Access-Control-Allow-Origin': base } })
     })
