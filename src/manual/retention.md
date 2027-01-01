@@ -18,7 +18,7 @@ We keep your balance, a digest of your access code, and your encrypted authentic
 
 While a payment is pending, we keep the payment method, amount, reference, and a digest of the voucher code. We check the payment with the provider when it sends a notification, when you check the status, or when you redeem the voucher. We don’t save the notification itself.
 
-Once we confirm the payment, we replace that record with the voucher digest and its value. Redeeming the voucher deletes that record. If we never confirm a payment, the pending record remains. Neither record contains a wallet identifier.
+Once we confirm the payment, we replace that record with the voucher digest and its value. Redeeming the voucher deletes that record. If nobody pays, we cancel the payment and delete its record after about a day. For bitcoin the record also holds the address and amount, and we keep it for about three days in case the payment arrives late. Neither record contains a wallet identifier.
 
 ## What we count
 

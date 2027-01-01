@@ -2,9 +2,9 @@
 
 Gulovar is in closed beta. To sign in and send requests, first email [beta@gulovar.com](mailto:beta@gulovar.com) to request access.
 
-## Step 1: Choose a model
+## Step 1: Open a wallet and add credit
 
-Open the [model library](/models). Compare the parameter counts, context windows, licenses and sample prices. Select a model to see examples for the CLI, OpenCode, Codex and Python.
+Choose **Get started** and follow the [wallet guide](/docs/wallet). Then choose **Add credit** in your wallet. Your credit stays there until a request uses it.
 
 ## Step 2: Install the command line tool
 
@@ -12,11 +12,13 @@ The [Gulovar CLI repository](https://github.com/gulovar/cli) contains the source
 
 ## Step 3: Sign in
 
-The Gulovar CLI uses `{{base}}` by default. Sign in from your terminal. Never send credentials to this documentation site.
+The Gulovar CLI uses `{{base}}` by default. Sign in from your terminal. This documentation site never asks for your access code.
 
 ```sh
 gulovar auth login
 ```
+
+Enter the access code of your wallet and a new six-digit code. You’re then signed in for one hour.
 
 For the beta API, set your SDK or editor’s base URL to `{{beta}}`. The CLI uses `/v1` for sign-in and chat.
 
@@ -24,7 +26,7 @@ See the [CLI guide](/docs/cli) for sign-in and client examples.
 
 ## Step 4: Ask a question
 
-With a configured gateway and a valid key, a request looks like this.
+Open the [model library](/models) to choose a model, and use its name after `-m`.
 
 ```sh
 gulovar chat -m {{alias}} 'Explain DNS in one sentence.'

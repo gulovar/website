@@ -6,6 +6,16 @@ The public site shows sample prices. It does not take payments.
 
 If you receive a prepaid voucher, save it in a password manager. Anyone with the code can redeem it once. When voucher redemption is enabled, [open your wallet](/docs/wallet), choose **Add credit** and enter the voucher code.
 
+## After you add credit
+
+Your credit works as soon as it is in your wallet. Sign in from your terminal with the same access code and a new six-digit code:
+
+```sh
+gulovar auth login
+```
+
+The [quickstart](/docs) covers the installation and your first question.
+
 ## How pricing works
 
 Models read and write text in small pieces called tokens. You pay for the tokens you send and for the tokens you get back, and each has its own price. The [model library](/models) lists both prices for every model, in US dollars per million tokens.
