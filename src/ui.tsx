@@ -23,6 +23,7 @@ export function CopyButton({ value, label = 'Copy' }: { value: string; label?: s
   }, [state])
   return (
     <button
+      type="button"
       className="copy"
       aria-label={state || label}
       onClick={async () => {
