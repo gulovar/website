@@ -7,6 +7,7 @@ import {
   loadStripe,
   newVoucher,
   paymentReady,
+  paymentState,
   paymentsOrigin,
   startBitcoin,
   startPayment,
@@ -334,6 +335,7 @@ function StripePay({
   const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState('')
   const [paid, setPaid] = useState(false)
+  const [replaced, setReplaced] = useState(false)
 
   async function pay(walletFailed?: (payload: object) => void) {
     if (!stripe.current || !elements.current || !voucher || !valid) {
@@ -351,10 +353,26 @@ function StripePay({
       if (started.current?.amount !== amount) {
         let fresh = voucher
         if (started.current) {
+          // An earlier try may have been paid after all. Its code is then
+          // worth money, so find out before it is replaced.
+          if ((await paymentState(started.current.id)) === 'ready') {
+            confirmed = true
+            setPaid(true)
+            await credit(voucherInUse.current!.code)
+            return
+          }
           fresh = await newVoucher()
           setVoucher(fresh)
+          setReplaced(true)
         }
-        started.current = { ...(await startPayment(method, amount, fresh)), amount }
+        try {
+          started.current = { ...(await startPayment(method, amount, fresh)), amount }
+        } catch (e) {
+          // The service may know this code although its answer got lost.
+          setVoucher(await newVoucher())
+          setReplaced(true)
+          throw e
+        }
         voucherInUse.current = fresh
       }
       // Stripe adds its bank check to the page body, where an open modal
@@ -369,7 +387,13 @@ function StripePay({
         confirmParams: { return_url: location.origin + '/' },
         redirect: 'if_required',
       })
-      if (result.error) throw Error(result.error.message)
+      if (result.error) {
+        // Stripe also reports an error when only its answer got lost.
+        const state = await paymentState(started.current.id).catch(() => undefined)
+        if (!state)
+          throw Error('We couldn’t check whether you paid. Keep your voucher code and try again.')
+        if (state !== 'ready') throw Error(result.error.message)
+      }
       confirmed = true
       setPaid(true)
       await paymentReady(started.current.id)
@@ -514,7 +538,12 @@ function StripePay({
           )}
           {shown === 'ready' && voucher && (
             <p className="credit-note">
-              Bad connection? <CopyButton value={voucher.code} label="Copy a backup voucher" />
+              {replaced ? 'Your backup voucher changed.' : 'Bad connection?'}{' '}
+              <CopyButton
+                key={voucher.code}
+                value={voucher.code}
+                label={replaced ? 'Copy the new one' : 'Copy a backup voucher'}
+              />
             </p>
           )}
         </>
@@ -632,7 +661,7 @@ function BitcoinPay({
     const tick = setInterval(() => setNow(Date.now()), 1000)
     const stop = watchPayment(invoice.id, async (state) => {
       setState(state)
-      if (state !== 'ready') return
+      if (state !== 'ready' && state !== 'gone') return
       setBusy(true)
       try {
         await latest.current(invoice.voucher.code)
@@ -687,6 +716,7 @@ function BitcoinPay({
   const left = Math.max(0, Math.ceil((invoice.deadline - now) / 1000))
   const open = state === 'pending' && left > 0
   const over = state === 'expired' || (state === 'pending' && left === 0)
+  const closed = state === 'canceled' || (state === 'gone' && !busy)
   const uri = `bitcoin:${invoice.address}?amount=${invoice.amount}`
   const [title, text] =
     state === 'seen'
@@ -696,24 +726,26 @@ function BitcoinPay({
         ]
       : state === 'ready'
         ? ['Payment confirmed', 'Adding your credit…']
-        : state === 'held'
-          ? [
-              'Payment on hold',
-              'You sent more than one voucher can hold. Email support with the address below.',
-            ]
-          : over
+        : state === 'gone' || state === 'canceled'
+          ? ['This payment is closed', 'If you paid, redeem your voucher code under Voucher.']
+          : state === 'held'
             ? [
-                'This price has expired',
-                'Already paid? Keep your voucher. We credit a late payment at the current price.',
+                'Payment on hold',
+                'You sent more than one voucher can hold. Email support with the address below.',
               ]
-            : ['Send bitcoin', 'Scan the code and send the exact amount in one payment.']
+            : over
+              ? [
+                  'This price has expired',
+                  'Already paid? Keep your voucher. We credit a late payment at this price or the current one, whichever is lower.',
+                ]
+              : ['Send bitcoin', 'Scan the code and send the exact amount in one payment.']
   return (
     <Page
       title={title}
       text={text}
       error={error}
       foot={
-        (open || over) && (
+        (open || over || closed) && (
           <>
             {open && (
               <a className="btn wide" href={uri}>
@@ -721,7 +753,7 @@ function BitcoinPay({
               </a>
             )}
             <button type="button" className="wallet-secondary" onClick={() => setInvoice(undefined)}>
-              {over ? 'Get a new price' : 'Change amount'}
+              {over || closed ? 'Get a new price' : 'Change amount'}
             </button>
           </>
         )

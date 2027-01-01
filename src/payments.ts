@@ -98,14 +98,15 @@ export type Started = { id: string; clientSecret: string }
 export const startPayment = (method: 'card' | 'apple', dollars: number, voucher: Voucher) =>
   call<Started>('create', { method, amount: dollars * 100, voucher: voucher.digest })
 
-type State = 'pending' | 'seen' | 'expired' | 'held' | 'canceled' | 'ready'
+type State = 'pending' | 'seen' | 'expired' | 'held' | 'canceled' | 'ready' | 'gone'
 
-async function paymentState(id: string): Promise<State> {
+export async function paymentState(id: string): Promise<State> {
   try {
     return (await call<{ state: State }>('status', { id })).state
   } catch (e) {
-    // The service forgets a payment after its voucher is issued.
-    if ((e as { status?: number }).status === 404) return 'ready'
+    // The service forgets a payment some time after it ends. Only the voucher
+    // can tell whether it was paid.
+    if ((e as { status?: number }).status === 404) return 'gone'
     throw e
   }
 }
@@ -130,7 +131,7 @@ export async function startBitcoin(dollars: number, voucher: Voucher): Promise<I
   return { id, address, amount, deadline: Date.now() + seconds * 1000, dollars, voucher }
 }
 
-// Calls back with each state until the payment is ready or the caller leaves.
+// Calls back with each state until the payment ends or the caller leaves.
 export function watchPayment(id: string, report: (state: State) => void): () => void {
   let timer: ReturnType<typeof setTimeout>
   let gone = false
@@ -143,7 +144,7 @@ export function watchPayment(id: string, report: (state: State) => void): () => 
     }
     if (gone) return
     if (state) report(state)
-    if (state !== 'ready') timer = setTimeout(check, 4000)
+    if (!state || !['ready', 'canceled', 'gone'].includes(state)) timer = setTimeout(check, 4000)
   }
   void check()
   return () => {
@@ -157,7 +158,7 @@ export async function paymentReady(id: string): Promise<void> {
   const until = Date.now() + 60_000
   while (Date.now() < until) {
     const state = await paymentState(id).catch(() => undefined)
-    if (state === 'ready') return
+    if (state === 'ready' || state === 'gone') return
     if (state === 'canceled') throw Error('The payment was canceled.')
     await new Promise((resolve) => setTimeout(resolve, 1500))
   }

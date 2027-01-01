@@ -273,7 +273,7 @@ try {
             }),
             confirmPayment: async ({ clientSecret }) => {
               if (document.querySelector('dialog:modal')) throw Error('modal blocks the bank check')
-              return { paymentIntent: { id: clientSecret } }
+              return { error: { message: 'No answer from Stripe.' } }
             },
           })`,
         }),
@@ -298,7 +298,7 @@ try {
           json: {
             config: { publishableKey: 'pk_test_example' },
             create: { id: 'payment', clientSecret: 'secret' },
-            status: { state: polls++ ? 'ready' : 'pending' },
+            status: { state: action === 'status' && polls++ ? 'ready' : 'pending' },
           }[action],
           headers: { 'Access-Control-Allow-Origin': base },
         })
@@ -315,6 +315,9 @@ try {
       assert.ok(await p.getByRole('button', { name: 'Enter an amount' }).isDisabled())
       await sum.fill('37')
       const redeemed = p.waitForRequest(walletOrigin + prefix + 'vouchers/redeem')
+      await click('Pay $37.00')
+      await p.getByText('No answer from Stripe.').waitFor()
+      // Stripe still has no answer, but the payment arrived after all.
       await click('Pay $37.00')
       const code = (await redeemed).postDataJSON().voucher
       assert.match(code, /^([A-Z2-9]{4}-){5}[A-Z2-9]{4}$/)
