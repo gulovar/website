@@ -65,6 +65,22 @@ export async function walletRequest<T extends keyof Responses>(
         : 'That didn’t work. Check that the access code and authenticator belong to the same wallet, and use a new six-digit code.',
     )
   const result = await res.json()
-  if (!res.ok) throw Error(result.error?.message || 'Please try again.')
+  if (!res.ok)
+    throw Object.assign(Error(result.error?.message || 'Please try again.'), { status: res.status })
   return result
+}
+
+// A slow server can add the credit and still answer too late. Trying again
+// would then call the voucher invalid, so let the balance decide.
+export async function redeemVoucher(voucher: string, token: string): Promise<Info> {
+  const before = await walletRequest('account', {}, token)
+  try {
+    return await walletRequest('redeem', { voucher }, token)
+  } catch (e) {
+    if (e instanceof SessionExpired || (e as { status?: number }).status === 400) throw e
+    await new Promise((done) => setTimeout(done, 5000))
+    const after = await walletRequest('account', {}, token).catch(() => undefined)
+    if (after && after.balance > before.balance) return after
+    throw e
+  }
 }

@@ -195,7 +195,7 @@ try {
     // All wallet traffic is intercepted. Only synthetic credentials are used.
     const session = {
       token: 'test-session',
-      expires: Date.now() + 60000,
+      expires: Date.now() + 900000,
       validUntil: Date.now() + 60000,
     }
     const info = { balance: 0, configured: true }
@@ -256,6 +256,7 @@ try {
     await p.getByLabel('6-digit authenticator code').fill('123456')
     await click('Activate wallet')
     let digest
+    let polls = 0
     if (paymentsOrigin) {
       // Stand in for Stripe.js and the payments service.
       await p.route('https://js.stripe.com/**', (route) =>
@@ -278,7 +279,6 @@ try {
           })`,
         }),
       )
-      let polls = 0
       await p.route(paymentsOrigin + '/v1/payments/**', (route) => {
         const action = new URL(route.request().url()).pathname.split('/').pop()
         const body = route.request().postDataJSON()
@@ -313,6 +313,31 @@ try {
       await sum.fill('2501')
       await p.getByText('Enter $5 to $2,500').waitFor()
       assert.ok(await p.getByRole('button', { name: 'Enter an amount' }).isDisabled())
+      await sum.fill('37')
+      await click('Pay $37.00')
+      await p.getByText('No answer from Stripe.').waitFor()
+      // The code may be worth money now. It has to survive a locked wallet.
+      const saved = (await p.locator('.ticket .code').textContent()).trim()
+      await click('Back to wallet')
+      await click('Lock wallet')
+      await p.getByText('Save this voucher', { exact: true }).waitFor()
+      assert.equal((await p.locator('.kept .code').textContent()).trim(), saved)
+      await click('Unlock again')
+      await p.getByLabel('Secret access code').fill('TEST-CODE')
+      await p.getByLabel('6-digit authenticator code').fill('123456')
+      await p.locator('dialog').getByRole('button', { name: 'Unlock wallet' }).click()
+      const late = p.waitForRequest(walletOrigin + prefix + 'vouchers/redeem')
+      await click('Add to this wallet')
+      assert.equal((await late).postDataJSON().voucher, saved)
+      await p.getByText('Credit added.', { exact: true }).waitFor()
+      assert.equal(await p.locator('.kept').count(), 0)
+      // The stub's balance does not change, so start from zero again.
+      await click('Refresh balance')
+      await p.getByText('$0.00', { exact: true }).waitFor()
+      polls = 0
+      await click('Add credit')
+      assert.equal(await p.locator('input[name=method]:checked').count(), 0)
+      await p.getByLabel('Card', { exact: true }).check()
       await sum.fill('37')
       const redeemed = p.waitForRequest(walletOrigin + prefix + 'vouchers/redeem')
       await click('Pay $37.00')

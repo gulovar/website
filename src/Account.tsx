@@ -2,12 +2,13 @@ import { QRCodeSVG } from 'qrcode.react'
 import {
   walletOrigin,
   walletRequest,
+  redeemVoucher,
   SessionExpired,
   type Info,
   type Session,
   type Setup,
 } from './wallet'
-import { useState, useEffect, useRef, type FormEvent } from 'react'
+import { useState, useEffect, useRef, type Dispatch, type FormEvent, type SetStateAction } from 'react'
 import {
   ArrowRight,
   ArrowLeft,
@@ -53,9 +54,11 @@ type Props = {
   setPanel: (value: Panel) => void
   session: Session | null
   setSession: (value: Session | null) => void
+  kept: string[]
+  setKept: Dispatch<SetStateAction<string[]>>
 }
 
-export function Account({ panel, setPanel, session, setSession }: Props) {
+export function Account({ panel, setPanel, session, setSession, kept, setKept }: Props) {
   const [setup, setSetup] = useState<Setup>()
   const [info, setInfo] = useState<Info>()
   const [busy, setBusy] = useState(false)
@@ -141,10 +144,22 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
   function manage(path: 'lock' | 'delete' | 'revoke') {
     if (!session) return
     void run(async () => {
-      if (!sample) await walletRequest(path, {}, session.token)
-      if (path === 'delete' || path === 'lock') {
+      if (path === 'lock') {
+        // Lock this page first. Whoever clicks Lock is about to walk away.
         setSession(null)
-        go(path === 'delete' ? 'deleted' : '')
+        go(kept.length ? 'expired' : '')
+        if (!sample)
+          await walletRequest('lock', {}, session.token).catch((e) => {
+            if (e instanceof SessionExpired) return
+            go('expired')
+            setNotice('We couldn’t reach the server. It ends this session within 15 minutes.')
+          })
+        return
+      }
+      if (!sample) await walletRequest(path, {}, session.token)
+      if (path === 'delete') {
+        setSession(null)
+        go('deleted')
         return
       }
       openView('home')
@@ -153,6 +168,43 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
   }
   const pairing = panel === 'pair'
   const crediting = view === 'credit' && !sample && !!info
+  const unkeep = (code: string) => setKept((codes) => codes.filter((other) => other !== code))
+  const keptCodes = kept.length > 0 && !busy && !crediting && !pairing && panel !== 'create' && (
+    <div className="kept" role="status">
+      <strong>Save this voucher</strong>
+      <p>Your payment went through or is still being checked. Only this code can add the credit.</p>
+      {kept.map((code) => (
+        <div key={code}>
+          <Code value={code} />
+          <CopyButton value={code} label="Copy voucher" />
+          {session && info?.configured && (
+            <button
+              type="button"
+              className="wallet-secondary"
+              onClick={() =>
+                run(async () => {
+                  setInfo(await redeemVoucher(code, session.token))
+                  unkeep(code)
+                  setNotice('Credit added.')
+                })
+              }
+            >
+              Add to this wallet
+            </button>
+          )}
+          <button type="button" className="textlink" onClick={() => unkeep(code)}>
+            I saved it
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+  // Two wallets made on one day need two names, or the second login would
+  // replace the first.
+  const [suffix] = useState(() => {
+    const bytes = crypto.getRandomValues(new Uint8Array(2))
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+  })
   const created = new Date().toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -171,7 +223,7 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
       type="text"
       name="username"
       autoComplete="username"
-      value={'Wallet ' + created}
+      value={`Wallet ${created}, ${suffix}`}
       onChange={() => {}}
       tabIndex={-1}
       aria-hidden="true"
@@ -469,8 +521,9 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
               busy={busy}
               setBusy={setBusy}
               redeem={async (code) => {
-                const updated = await walletRequest('redeem', { voucher: code }, session.token)
+                const updated = await redeemVoucher(code, session.token)
                 setInfo(updated)
+                unkeep(code)
                 return updated
               }}
               close={() => openView('home')}
@@ -478,6 +531,10 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
               vouchers={info.configured}
               invoice={invoice}
               setInvoice={setInvoice}
+              kept={kept}
+              keep={(code) => setKept((codes) => (codes.includes(code) ? codes : [...codes, code]))}
+              unkeep={unkeep}
+              expires={session.expires}
             />
           )}
           {view === 'start' && <Start leave={() => setPanel('')} />}
@@ -546,6 +603,7 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
         </>
       )}
       {panel !== 'create' && !pairing && problem}
+      {keptCodes}
       {notice && <p role="status">{notice}</p>}
     </Modal>
   )

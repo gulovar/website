@@ -1068,3 +1068,18 @@ dialog:has(.credit) .modal-body {
     font-size: 20px;
   }
 }
+.kept {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #e9f2ec;
+}
+.account-dialog .kept p {
+  margin: 4px 0 14px;
+}
+.kept > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}

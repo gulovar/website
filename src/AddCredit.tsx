@@ -74,6 +74,14 @@ type Props = {
   vouchers: boolean
   invoice?: Invoice
   setInvoice: (value?: Invoice) => void
+} & Keeping
+
+// Codes of payments that went through or may have.
+type Keeping = {
+  kept: string[]
+  keep: (code: string) => void
+  unkeep: (code: string) => void
+  expires: number
 }
 
 export function AddCredit({
@@ -87,10 +95,16 @@ export function AddCredit({
   vouchers,
   invoice,
   setInvoice,
+  kept,
+  keep,
+  unkeep,
+  expires,
 }: Props) {
   const [typed, setTyped] = useState(String(invoice?.dollars ?? 25))
-  const [method, setMethod] = useState<Method>(invoice ? 'bitcoin' : 'card')
+  const [method, setMethod] = useState<Method | undefined>(invoice ? 'bitcoin' : undefined)
   const [added, setAdded] = useState<{ sum: number; balance: number }>()
+  // Don't sell a voucher that this server would refuse.
+  const selling = paymentsOrigin && vouchers
   const amount = Number(typed)
   const valid = amount >= least && amount <= most
   const fixed = busy || !!added || method === 'voucher' || (method === 'bitcoin' && !!invoice)
@@ -181,20 +195,24 @@ export function AddCredit({
             ))}
           </fieldset>
           <div className="credit-body" key={method}>
+            {/* Nothing is chosen for you. A card form would already contact Stripe. */}
+            {!method && <Page title="Choose how to pay" text="We add the credit to this wallet." />}
             {method === 'cash' && <Cash amount={valid ? dollars(amount) : 'the amount'} />}
             {method === 'bitcoin' &&
-              (paymentsOrigin ? (
+              (selling ? (
                 <BitcoinPay {...{ amount, valid, busy, setBusy, credit, invoice, setInvoice }} />
               ) : (
                 <Page title="Pay with bitcoin">
                   <p>This payment method isn’t set up on this server.</p>
                 </Page>
               ))}
-            {method === 'voucher' && <RedeemVoucher {...{ vouchers, busy, setBusy, credit }} />}
+            {method === 'voucher' && (
+              <RedeemVoucher {...{ vouchers, busy, setBusy, credit }} saved={kept[0]} />
+            )}
             {(method === 'card' || method === 'apple') &&
-              (paymentsOrigin ? (
+              (selling ? (
                 <StripePay
-                  {...{ method, amount, valid, busy, setBusy, credit }}
+                  {...{ method, amount, valid, busy, setBusy, credit, kept, keep, unkeep, expires }}
                   useCard={() => setMethod('card')}
                 />
               ) : (
@@ -254,13 +272,15 @@ function RedeemVoucher({
   busy,
   setBusy,
   credit,
+  saved,
 }: {
+  saved?: string
   vouchers: boolean
   busy: boolean
   setBusy: (value: boolean) => void
   credit: (code: string) => Promise<void>
 }) {
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(saved ?? '')
   const [error, setError] = useState('')
   if (!vouchers)
     return (
@@ -317,7 +337,11 @@ function StripePay({
   setBusy,
   credit,
   useCard,
-}: {
+  kept,
+  keep,
+  unkeep,
+  expires,
+}: Keeping & {
   useCard: () => void
   method: 'card' | 'apple'
   amount: number
@@ -342,6 +366,11 @@ function StripePay({
       walletFailed?.({ reason: 'fail' })
       return
     }
+    if (expires - Date.now() < 5 * 60_000) {
+      walletFailed?.({ reason: 'fail' })
+      setError('Your wallet locks in a few minutes. Lock it, unlock it again and then pay.')
+      return
+    }
     const dialog = mount.current?.closest('dialog')
     setBusy(true)
     setError('')
@@ -355,12 +384,15 @@ function StripePay({
         if (started.current) {
           // An earlier try may have been paid after all. Its code is then
           // worth money, so find out before it is replaced.
-          if ((await paymentState(started.current.id)) === 'ready') {
+          const before = await paymentState(started.current.id)
+          const saved = kept.includes(voucherInUse.current!.code)
+          if (before === 'ready' || (before === 'gone' && saved)) {
             confirmed = true
             setPaid(true)
             await credit(voucherInUse.current!.code)
             return
           }
+          started.current = undefined
           fresh = await newVoucher()
           setVoucher(fresh)
           setReplaced(true)
@@ -381,6 +413,8 @@ function StripePay({
         dialog.close()
         dialog.show()
       }
+      // From here on the code can be worth money.
+      keep(voucherInUse.current!.code)
       const result = await stripe.current.confirmPayment({
         elements: elements.current,
         clientSecret: started.current.clientSecret,
@@ -392,7 +426,16 @@ function StripePay({
         const state = await paymentState(started.current.id).catch(() => undefined)
         if (!state)
           throw Error('We couldn’t check whether you paid. Keep your voucher code and try again.')
-        if (state !== 'ready') throw Error(result.error.message)
+        if (state !== 'ready') {
+          // Only the bank's refusal is final. Anything else may still arrive.
+          const final =
+            state === 'canceled' || ['card_error', 'validation_error'].includes(result.error.type ?? '')
+          if (final) unkeep(voucherInUse.current!.code)
+          throw Error(
+            (result.error.message ?? 'The payment didn’t go through.') +
+              (final ? '' : ' You may still have paid, so save this code.'),
+          )
+        }
       }
       confirmed = true
       setPaid(true)
@@ -400,8 +443,12 @@ function StripePay({
       await credit(voucherInUse.current!.code)
     } catch (e) {
       if (!confirmed) walletFailed?.({ reason: 'fail' })
-      const message = (e instanceof Error && e.message) || 'The payment didn’t go through.'
-      setError(confirmed ? message + ' Keep your voucher code and redeem it in a few minutes.' : message)
+      const message = (e instanceof Error && e.message) || ''
+      setError(
+        confirmed
+          ? `${message || 'You paid, but your wallet locked first.'} Save your voucher code and redeem it in a few minutes.`
+          : message || 'The payment didn’t go through.',
+      )
     } finally {
       if (dialog?.isConnected && !dialog.matches(':modal')) {
         dialog.close()
@@ -563,6 +610,13 @@ function StripePay({
                   : 'Apple Pay didn’t load in this browser.'}
             </p>
           )}
+        </div>
+      )}
+      {error && voucherInUse.current && kept.includes(voucherInUse.current.code) && (
+        <div className="ticket">
+          <Ticket size={26} aria-hidden="true" />
+          <Code value={voucherInUse.current.code} />
+          <CopyButton value={voucherInUse.current.code} label="Copy voucher" />
         </div>
       )}
       {!apple && holder}

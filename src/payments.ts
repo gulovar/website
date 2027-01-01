@@ -7,7 +7,7 @@ if (paymentsOrigin && new URL(paymentsOrigin).origin !== paymentsOrigin) {
 // The release Stripe pairs with the API version the payments service pins.
 const stripeScript = 'https://js.stripe.com/endive/stripe.js?advancedFraudSignals=false'
 
-type StripeError = { message?: string }
+type StripeError = { message?: string; type?: string }
 type Handler = (event: any) => void
 export type StripeElement = {
   mount: (target: HTMLElement) => void
@@ -41,7 +41,11 @@ async function call<T>(path: string, data: object): Promise<T> {
     body: JSON.stringify(data),
   })
   if (!res.headers.get('Content-Type')?.includes('application/json'))
-    throw Error('Payments are unavailable. You haven’t been charged.')
+    throw Error(
+      path === 'status'
+        ? 'We can’t check the payment right now.'
+        : 'Payments are unavailable. You haven’t been charged.',
+    )
   const result = await res.json()
   if (!res.ok) throw Object.assign(Error(result.error?.message), { status: res.status })
   return result

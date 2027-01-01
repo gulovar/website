@@ -144,6 +144,24 @@ export function App({ missingPage }: { missingPage?: boolean }) {
   const [menu, setMenu] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
   const [panel, setPanel] = useState<Panel>('')
+  // Voucher codes that are paid, or may be. They are worth money and exist
+  // nowhere else, so they outlive the wallet session.
+  const [kept, setKept] = useState<string[]>([])
+  useEffect(() => {
+    if (!kept.length) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    addEventListener('beforeunload', warn)
+    return () => removeEventListener('beforeunload', warn)
+  }, [kept])
+  useEffect(() => {
+    // The browser may keep this page for the Back button.
+    const leave = () => {
+      setSession(null)
+      setPanel('')
+    }
+    addEventListener('pagehide', leave)
+    return () => removeEventListener('pagehide', leave)
+  }, [])
   useEffect(() => {
     if (!session) return
     const t = setTimeout(() => {
@@ -327,7 +345,7 @@ export function App({ missingPage }: { missingPage?: boolean }) {
       <Footer />
       {panel && (
         <Suspense fallback={null}>
-          <Account {...{ panel, setPanel, session, setSession }} />
+          <Account {...{ panel, setPanel, session, setSession, kept, setKept }} />
         </Suspense>
       )}
     </Suspense>
