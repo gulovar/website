@@ -55,7 +55,7 @@ GitHub Pages hosts the public website and [logs visitor IP addresses for securit
 
 We don’t sell data. The models run on our own runtime, so their publishers don’t receive your requests. The website loads no analytics, advertising, or third-party fonts.
 
-Card payments are processed by Stripe. Stripe and any other payment provider or voucher seller you use process your data under their own privacy policies. We don’t tell them which wallet you use.
+Card payments are processed by Stripe. Stripe and any other payment provider or voucher seller you use process your data under their own privacy policies. We don’t tell them which wallet you use. Stripe’s script loads only when you choose to pay by card or Apple Pay. It then connects your browser to Stripe, which sees your IP address and may run a fraud check by hCaptcha.
 
 ## Your rights
 

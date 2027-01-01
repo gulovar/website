@@ -1,12 +1,18 @@
 import { useLocation } from 'react-router'
 import { legalPages } from '../src/legal/pages'
 import { walletOrigin } from '../src/wallet'
+import { paymentsOrigin } from '../src/payments'
 import { App } from '../src/App'
 import { models } from '../src/models.js'
 import { posts } from '../src/blog/posts'
 import { pages } from '../src/manual'
 
 export const origin = 'https://gulovar.com'
+// https://docs.stripe.com/security/guide#content-security-policy
+const stripe = paymentsOrigin && 'https://js.stripe.com https://*.js.stripe.com'
+const connect = [walletOrigin, paymentsOrigin, paymentsOrigin && 'https://api.stripe.com']
+  .filter(Boolean)
+  .join(' ')
 type Route = {
   path: string
   title: string
@@ -104,7 +110,7 @@ export function Site({ script, style }: { script: Asset; style: Asset }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           httpEquiv="Content-Security-Policy"
-          content={`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src ${walletOrigin || "'none'"}; worker-src 'none'; upgrade-insecure-requests`}
+          content={`default-src 'none'; script-src 'self'${stripe && ' ' + stripe}; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src ${stripe ? stripe + ' https://hooks.stripe.com' : "'none'"}; connect-src ${connect || "'none'"}; worker-src 'none'; upgrade-insecure-requests`}
         />
         <meta name="referrer" content="no-referrer" />
         <meta name="theme-color" content="#041c15" />

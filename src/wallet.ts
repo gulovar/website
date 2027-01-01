@@ -9,7 +9,7 @@ if (walletOrigin) {
 
 export type Info = { balance: number; configured: boolean; demo?: boolean }
 export type Setup = { code: string; secret: string; uri: string }
-export type Session = { token: string; expires: number; inference?: string; validUntil: number }
+export type Session = { token: string; expires: number; validUntil: number }
 type Responses = {
   create: Setup
   activate: Session
@@ -57,6 +57,13 @@ export async function walletRequest<T extends keyof Responses>(
   if (res.status === 401 && token) throw new SessionExpired()
   if (!res.headers.get('Content-Type')?.includes('application/json'))
     throw Error('Wallet service unavailable. Please try again later.')
+  // The server never says which part was wrong, so name what to check.
+  if (res.status === 401)
+    throw Error(
+      action === 'activate'
+        ? 'That code didn’t work. Enter a new code from your authenticator. Setup expires after 15 minutes.'
+        : 'That didn’t work. Check that the access code and authenticator belong to the same wallet, and use a new six-digit code.',
+    )
   const result = await res.json()
   if (!res.ok) throw Error(result.error?.message || 'Please try again.')
   return result

@@ -13,15 +13,16 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronRight,
-  Eye,
-  EyeOff,
-  KeyRound,
   LockKeyhole,
   RefreshCw,
   Settings2,
+  SquareTerminal,
   Ticket,
 } from 'lucide-react'
-import { Modal, CopyButton, betaSignup } from './ui'
+import { Code, Modal, CopyButton, betaSignup } from './ui'
+import { AddCredit } from './AddCredit'
+import { Start } from './Start'
+import type { Invoice } from './payments'
 
 import './wallet.css'
 
@@ -29,11 +30,15 @@ const walletHeadings = {
   home: 'Wallet',
   settings: 'Wallet settings',
   credit: 'Add credit',
-  access: 'API key',
+  start: 'Start with Gulovar',
   delete: 'Delete wallet?',
   revoke: 'End all API keys?',
 }
 type WalletView = keyof typeof walletHeadings
+const parentView: Partial<Record<WalletView, WalletView>> = {
+  delete: 'settings',
+  revoke: 'settings',
+}
 const time = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 const formatBalance = (balance: number) =>
   balance.toLocaleString('en-US', {
@@ -54,24 +59,26 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
   const [setup, setSetup] = useState<Setup>()
   const [info, setInfo] = useState<Info>()
   const [busy, setBusy] = useState(false)
+  const [invoice, setInvoice] = useState<Invoice>()
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [view, setView] = useState<WalletView>('home')
-  const [visible, setVisible] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
   function openView(next: WalletView) {
     setError('')
-    setVisible(false)
     setNotice('')
 
     setView(next)
   }
+  // The next person on this page must not see an open payment.
+  useEffect(() => {
+    if (!session) setInvoice(undefined)
+  }, [session])
   useEffect(() => {
     if (panel === 'wallet') title.current?.focus()
   }, [view, panel])
   const [code, setCode] = useState('')
   const [otp, setOtp] = useState('')
-  const [voucher, setVoucher] = useState('')
   const sample = !walletOrigin
 
   const go = (next: Panel) => {
@@ -79,7 +86,6 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
     openView('home')
     setOtp('')
     setCode('')
-    setVoucher('')
   }
   async function run(action: () => Promise<void>) {
     setBusy(true)
@@ -103,7 +109,7 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
   function exploreSample() {
     const expires = Date.now() + 15 * 60_000
     setSetup(undefined)
-    setSession({ token: '', expires, validUntil: expires, inference: 'example-only' })
+    setSession({ token: '', expires, validUntil: expires })
     go('wallet')
   }
   useEffect(() => {
@@ -119,6 +125,10 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
     e.preventDefault()
     void run(async () => {
       const pair = panel === 'pair'
+      // Nobody should activate a wallet whose code they didn't keep.
+      const plain = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '')
+      if (pair && setup && plain(code) !== plain(setup.code))
+        throw Error('That isn’t the access code from step 1. Go back, save it and try again.')
       const result = await walletRequest(pair ? 'activate' : 'unlock', {
         code: pair && setup ? setup.code : code,
         otp,
@@ -138,24 +148,96 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
         return
       }
       openView('home')
-      if (path === 'revoke' && session) {
-        setSession({ ...session, inference: undefined })
-        setNotice('All API keys ended.')
-      }
-    })
-  }
-  function redeem(event: FormEvent) {
-    event.preventDefault()
-    if (!session || sample || !info?.configured) return
-    void run(async () => {
-      const updated = await walletRequest('redeem', { voucher: voucher.trim() }, session.token)
-      setInfo(updated)
-      setVoucher('')
-      openView('home')
-      setNotice('Credit added.')
+      if (path === 'revoke') setNotice('All API keys ended.')
     })
   }
   const pairing = panel === 'pair'
+  const crediting = view === 'credit' && !sample && !!info
+  const created = new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+  const problem = error && (
+    <p className="error" role="alert">
+      {error}
+    </p>
+  )
+  // A name for the saved login, which keeps two wallets apart. It never leaves
+  // the browser. 1Password skips read-only fields, so this only ignores changes.
+  const loginName = setup && !sample && (
+    <input
+      className="login-field"
+      type="text"
+      name="username"
+      autoComplete="username"
+      value={'Wallet ' + created}
+      onChange={() => {}}
+      tabIndex={-1}
+      aria-hidden="true"
+    />
+  )
+  const codeField = (
+    <label>
+      Secret access code
+      <input
+        required
+        data-initial-focus={panel === 'unlock' || undefined}
+        type="password"
+        id="wallet-access-code"
+        name="access-code"
+        autoComplete="current-password"
+        placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+      />
+    </label>
+  )
+  const otpField = (
+    <label>
+      6-digit authenticator code
+      <input
+        required
+        id="wallet-otp"
+        name="otp"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]{6}"
+        maxLength={6}
+        placeholder="000000"
+        value={otp}
+        onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+      />
+    </label>
+  )
+  const head = (
+    <div className="wallet-head">
+      {view !== 'home' && (
+        <button
+          className="wallet-icon back"
+          aria-label={parentView[view] ? 'Back' : 'Back to wallet'}
+          disabled={busy}
+          onClick={() => openView(parentView[view] ?? 'home')}
+        >
+          <ArrowLeft size={18} />
+        </button>
+      )}
+      <h2 id="modal-heading" ref={title} tabIndex={-1}>
+        {sample && view === 'home' ? 'Sample wallet' : walletHeadings[view]}
+      </h2>
+      {view === 'home' && (
+        <button
+          className="wallet-icon"
+          disabled={busy}
+          title="Wallet settings"
+          aria-label="Wallet settings"
+          onClick={() => openView('settings')}
+        >
+          <Settings2 size={19} />
+        </button>
+      )}
+    </div>
+  )
   if (sample && !setup && (panel === 'create' || panel === 'unlock')) {
     return (
       <Modal className="account-dialog" close={() => setPanel('')}>
@@ -194,26 +276,99 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
         if (!busy) setPanel('')
       }}
     >
-      {panel === 'create' && (
-        <>
-          <div className="stage">{sample ? 'Sample wallet' : 'Wallet setup'} · 1 of 2</div>
-          <h2 id="modal-heading">Save your access code</h2>
-          <p>
-            {sample
-              ? 'This example shows what an access code looks like. You don’t need to save it.'
-              : 'Store it in a password manager. We can’t recover it.'}
-          </p>
-          {setup ? (
-            <>
-              <div className="secret access-code">
-                <code>{setup.code}</code>
-                {!sample && <CopyButton value={setup.code} />}
-              </div>
-              <button className="btn wide" onClick={() => go('pair')}>
-                Continue <ArrowRight size={17} />
+      {(panel === 'create' || pairing) && (
+        <div className="setup">
+          {pairing ? (
+            <form id="wallet-activate" method="post" onSubmit={verify}>
+              {loginName}
+              <div className="stage">{sample ? 'Sample wallet' : 'Step 2 of 2'}</div>
+              <h2 id="modal-heading">Pair your authenticator</h2>
+              <p>
+                {sample
+                  ? 'A real wallet uses an authenticator app as a second factor. This example QR code doesn’t pair a device.'
+                  : 'Scan the QR code, then sign in with your saved access code and the six-digit code.'}
+              </p>
+              {setup && (
+                <QRCodeSVG
+                  className="qr"
+                  value={setup.uri}
+                  size={200}
+                  marginSize={0}
+                  title="Authenticator setup QR code"
+                />
+              )}
+              {setup && !sample && (
+                <a className="textlink setup-open" href={setup.uri}>
+                  Open in your authenticator app
+                </a>
+              )}
+              {setup && !sample && (
+                <details className="setup-key">
+                  <summary>
+                    Use a setup key instead <ChevronDown size={16} />
+                  </summary>
+                  <div>
+                    <code>
+                      {setup.secret.match(/.{1,4}/g)?.map((group, i) => (
+                        <span key={i}>{group}</span>
+                      ))}
+                    </code>
+                    <CopyButton value={setup.secret} label="Copy key" />
+                  </div>
+                </details>
+              )}
+              {!sample && codeField}
+              {!sample && otpField}
+              {problem}
+              {sample ? (
+                <button type="button" className="btn wide" onClick={exploreSample}>
+                  Open sample wallet
+                </button>
+              ) : (
+                <button disabled={busy} className="btn wide">
+                  Activate wallet
+                </button>
+              )}
+              <button type="button" disabled={busy} className="textlink" onClick={() => go('create')}>
+                Back to access code
               </button>
-              {!sample && (
-                <p className="fine consent">
+            </form>
+          ) : (
+            <form
+              id="wallet-create"
+              method="post"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (setup) go('pair')
+              }}
+            >
+              <div className="stage">{sample ? 'Sample wallet' : 'Step 1 of 2'}</div>
+              <h2 id="modal-heading">Save your access code</h2>
+              <p>
+                {sample
+                  ? 'This example shows what an access code looks like. You don’t need to save it.'
+                  : 'Save it in 1Password or another password manager. We can’t recover it.'}
+              </p>
+              {setup ? (
+                <div className="access-code">
+                  <Code value={setup.code} />
+                  {!sample && <CopyButton value={setup.code} label="Copy code" />}
+                </div>
+              ) : (
+                !error && <p role="status">Generating code…</p>
+              )}
+              {problem}
+              {setup ? (
+                <button className="btn wide">Continue</button>
+              ) : (
+                error && (
+                  <button type="button" className="btn wide" onClick={generate}>
+                    Try again
+                  </button>
+                )
+              )}
+              {setup && !sample && (
+                <p className="consent">
                   By continuing, you accept the{' '}
                   <a href="/legal/terms/" target="_blank">
                     terms of service
@@ -229,126 +384,28 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
                   explains what we store.
                 </p>
               )}
-            </>
-          ) : error ? (
-            <button className="btn wide" onClick={generate}>
-              Try again
-            </button>
-          ) : (
-            <p role="status">Generating code…</p>
-          )}
-        </>
-      )}
-      {(pairing || panel === 'unlock') && (
-        <>
-          {pairing && <div className="stage">{sample ? 'Sample wallet' : 'Wallet setup'} · 2 of 2</div>}
-          <h2 id="modal-heading">{pairing ? 'Pair your authenticator' : 'Unlock your wallet'}</h2>
-          {pairing && setup && (
-            <>
-              <p>
-                {sample
-                  ? 'A real wallet uses an authenticator app as a second factor. This example QR code doesn’t pair a device.'
-                  : 'Scan the QR code and enter the six-digit code.'}
-              </p>
-              <QRCodeSVG
-                className="qr"
-                value={setup.uri}
-                size={200}
-                marginSize={4}
-                title="Authenticator setup QR code"
-              />
-              {!sample && (
-                <details className="setup-key">
-                  <summary>
-                    Use a setup key instead <ChevronDown size={16} />
-                  </summary>
-                  <div className="secret">
-                    <code>
-                      {setup.secret.match(/.{1,4}/g)?.map((group, i) => (
-                        <span key={i}>{group}</span>
-                      ))}
-                    </code>
-                    <CopyButton value={setup.secret} />
-                  </div>
-                  <small>Back up this key separately from your access code.</small>
-                </details>
-              )}
-            </>
-          )}
-          {sample ? (
-            <button className="btn wide" onClick={exploreSample}>
-              Open sample wallet <ArrowRight size={17} />
-            </button>
-          ) : (
-            <form onSubmit={verify}>
-              {!pairing && (
-                <label>
-                  Secret access code
-                  <input
-                    required
-                    data-initial-focus
-                    type="password"
-                    autoComplete="off"
-                    placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                  />
-                </label>
-              )}
-              <label>
-                6-digit authenticator code
-                <input
-                  required
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  placeholder="000000"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                />
-              </label>
-              <button disabled={busy} className="btn wide">
-                {pairing ? 'Activate wallet' : 'Unlock wallet'}
-                <ArrowRight size={20} />
-              </button>
             </form>
           )}
+        </div>
+      )}
+      {panel === 'unlock' && (
+        <>
+          <h2 id="modal-heading">Unlock your wallet</h2>
+          <form id="wallet-unlock" method="post" onSubmit={verify}>
+            {codeField}
+            {otpField}
+            <button disabled={busy} className="btn wide">
+              Unlock wallet
+            </button>
+          </form>
           <button disabled={busy} className="textlink" onClick={() => go('create')}>
-            {pairing ? 'Back to access code' : 'Create a new wallet'}
+            Create a new wallet
           </button>
         </>
       )}
       {panel === 'wallet' && session && (
         <div className="wallet-view">
-          <div className="wallet-head">
-            {view !== 'home' && (
-              <button
-                className="wallet-icon back"
-                aria-label="Back to wallet"
-                disabled={busy}
-                onClick={() =>
-                  openView(view === 'delete' ? 'settings' : view === 'revoke' ? 'access' : 'home')
-                }
-              >
-                <ArrowLeft size={18} />
-              </button>
-            )}
-            <h2 id="modal-heading" ref={title} tabIndex={-1}>
-              {sample && view === 'home' ? 'Sample wallet' : walletHeadings[view]}
-            </h2>
-            {view === 'home' && (
-              <button
-                className="wallet-icon"
-                disabled={busy}
-                title="Wallet settings"
-                aria-label="Wallet settings"
-                onClick={() => openView('settings')}
-              >
-                <Settings2 size={19} />
-              </button>
-            )}
-          </div>
+          {!crediting && head}
           {!info &&
             (busy ? (
               <p role="status">Checking balance…</p>
@@ -376,17 +433,27 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
                   <span>USD</span>
                 </div>
               </div>
+              <button
+                className="btn wide"
+                disabled={busy}
+                onClick={() => openView(info.balance > 0 ? 'start' : 'credit')}
+              >
+                {info.balance > 0 ? 'Start with Gulovar' : 'Add credit'} <ArrowRight size={17} />
+              </button>
               <div className="wallet-actions">
-                <button onClick={() => openView('credit')} disabled={busy}>
-                  <Ticket size={18} />
-                  Add credit
-                  <ChevronRight size={17} />
-                </button>
-                <button onClick={() => openView('access')} disabled={busy}>
-                  <KeyRound size={18} />
-                  API key
-                  <ChevronRight size={17} />
-                </button>
+                {info.balance > 0 ? (
+                  <button onClick={() => openView('credit')} disabled={busy}>
+                    <Ticket size={18} />
+                    Add credit
+                    <ChevronRight size={17} />
+                  </button>
+                ) : (
+                  <button onClick={() => openView('start')} disabled={busy}>
+                    <SquareTerminal size={18} />
+                    Start with Gulovar
+                    <ChevronRight size={17} />
+                  </button>
+                )}
                 <button onClick={() => manage('lock')} disabled={busy}>
                   <LockKeyhole size={18} />
                   Lock wallet
@@ -394,61 +461,26 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
               </div>
             </>
           )}
-          {view === 'credit' &&
-            (!sample && info?.configured ? (
-              <form onSubmit={redeem}>
-                <label>
-                  Prepaid voucher
-                  <input
-                    required
-                    autoComplete="off"
-                    type="password"
-                    value={voucher}
-                    onChange={(e) => setVoucher(e.target.value)}
-                  />
-                </label>
-                <button className="btn wide" disabled={busy || !voucher.trim()}>
-                  Redeem voucher
-                </button>
-              </form>
-            ) : (
-              <p>
-                {sample
-                  ? 'Sample wallets can’t receive or spend credit.'
-                  : 'Voucher redemption is unavailable.'}
-              </p>
-            ))}
-          {view === 'access' && (
-            <>
-              {session.inference ? (
-                <>
-                  <p>
-                    {sample
-                      ? 'This sample key cannot make API requests.'
-                      : `Use this key in your client’s API key field. It can spend credit until ${time(session.validUntil)}, even if you lock the wallet.`}
-                  </p>
-                  <div className="key-tools">
-                    <button
-                      className="wallet-icon"
-                      aria-label={visible ? 'Hide API key' : 'Show API key'}
-                      onClick={() => setVisible((v) => !v)}
-                    >
-                      {visible ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                    <code>{visible ? session.inference : '•••• •••• ••••'}</code>
-                    <CopyButton value={session.inference} />
-                  </div>
-                </>
-              ) : (
-                <p>
-                  Unlock the wallet again or run <code>gulovar api-key</code> for a new key.
-                </p>
-              )}
-              <button className="wallet-secondary" disabled={busy} onClick={() => openView('revoke')}>
-                End all API keys
-              </button>
-            </>
+          {view === 'credit' && sample && <p>Sample wallets can’t receive or spend credit.</p>}
+          {crediting && (
+            <AddCredit
+              head={head}
+              balance={info.balance}
+              busy={busy}
+              setBusy={setBusy}
+              redeem={async (code) => {
+                const updated = await walletRequest('redeem', { voucher: code }, session.token)
+                setInfo(updated)
+                return updated
+              }}
+              close={() => openView('home')}
+              start={() => openView('start')}
+              vouchers={info.configured}
+              invoice={invoice}
+              setInvoice={setInvoice}
+            />
           )}
+          {view === 'start' && <Start leave={() => setPanel('')} />}
           {view === 'settings' && (
             <>
               <p>
@@ -462,6 +494,9 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
                     : 'Voucher redemption is unavailable on this server.'}
                 </p>
               )}
+              <button className="wallet-secondary" onClick={() => openView('revoke')}>
+                End all API keys
+              </button>
               <button className="wallet-secondary danger" onClick={() => openView('delete')}>
                 Delete wallet
               </button>
@@ -477,10 +512,7 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
                   : 'Every client using this wallet will need a new API key. A request already running may still finish.'}
               </p>
               <div className="wallet-confirm">
-                <button
-                  disabled={busy}
-                  onClick={() => openView(view === 'delete' ? 'settings' : 'access')}
-                >
+                <button disabled={busy} onClick={() => openView('settings')}>
                   Cancel
                 </button>
                 <button
@@ -513,11 +545,7 @@ export function Account({ panel, setPanel, session, setSession }: Props) {
           </button>
         </>
       )}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {panel !== 'create' && !pairing && problem}
       {notice && <p role="status">{notice}</p>}
     </Modal>
   )

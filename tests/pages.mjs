@@ -30,7 +30,8 @@ for (const [page, name] of [
   assert.match(source, /property="og:image:width" content="1200"/)
   assert.match(source, /property="og:image:height" content="630"/)
 }
-const walletOrigin = html.match(/connect-src (https:\/\/[^;]+);/)?.[1]
+const walletOrigin = html.match(/connect-src (https:\/\/[^; ]+)/)?.[1]
+const paymentsOrigin = html.match(/connect-src \S+ (https:\/\/\S+) https:\/\/api\.stripe\.com;/)?.[1]
 const titles = new Set()
 const descriptions = new Set()
 for (const file of files) {
@@ -195,7 +196,6 @@ try {
     const session = {
       token: 'test-session',
       expires: Date.now() + 60000,
-      inference: 'test-key',
       validUntil: Date.now() + 60000,
     }
     const info = { balance: 0, configured: true }
@@ -215,6 +215,12 @@ try {
       const action = new URL(req.url()).pathname.slice(prefix.length)
       assert.ok(action in responses, action)
       assert.equal(req.method(), 'POST')
+      if (action === 'activate' && req.postDataJSON().otp === '000000')
+        return route.fulfill({
+          status: 401,
+          json: { error: { message: 'Invalid credentials.' } },
+          headers: { 'Access-Control-Allow-Origin': base },
+        })
       if (['activate', 'sessions/create'].includes(action))
         assert.deepEqual(req.postDataJSON(), { code: 'TEST-CODE', otp: '123456' })
       if (!['create', 'activate', 'sessions/create'].includes(action))
@@ -222,14 +228,131 @@ try {
       return route.fulfill({ json: responses[action], headers: { 'Access-Control-Allow-Origin': base } })
     })
     await p.locator('.hero').getByText('Get started').click()
+    // The code is made, so there is no field for a password manager to fill.
+    assert.equal(await p.locator('#wallet-create input').count(), 0)
     await click('Continue')
     await p.locator('svg.qr').waitFor()
+    // The code from step 1 must be at hand, and a wrong one is never sent.
+    const access = p.locator('#wallet-access-code')
+    await access.fill('OTHER-CODE')
     await p.getByLabel('6-digit authenticator code').fill('123456')
     await click('Activate wallet')
+    await p.getByText('That isn’t the access code from step 1.').waitFor()
+    await access.fill('test code')
+    // What a password manager sees when the form is sent.
+    const login = await p
+      .locator('#wallet-activate')
+      .evaluate((form) => [...new FormData(form).entries()])
+    assert.match(login[0][1], /^Wallet \d/)
+    assert.deepEqual(login.slice(1), [
+      ['access-code', 'test code'],
+      ['otp', '123456'],
+    ])
+    await p.getByLabel('6-digit authenticator code').fill('000000')
+    await click('Activate wallet')
+    await p.getByText('Enter a new code from your authenticator.').waitFor()
+    // Chromium logs the refused code. Nothing else may be in there.
+    assert.match(errors.splice(0).join('\n'), /^Failed to load resource: .* 401 \(Unauthorized\)$/)
+    await p.getByLabel('6-digit authenticator code').fill('123456')
+    await click('Activate wallet')
+    let digest
+    if (paymentsOrigin) {
+      // Stand in for Stripe.js and the payments service.
+      await p.route('https://js.stripe.com/**', (route) =>
+        route.fulfill({
+          contentType: 'text/javascript',
+          body: `window.Stripe = () => ({
+            elements: () => ({
+              create: () => ({
+                mount() {},
+                destroy() {},
+                on: (name, ready) => name === 'ready' && setTimeout(ready),
+              }),
+              submit: async () => ({}),
+              update() {},
+            }),
+            confirmPayment: async ({ clientSecret }) => {
+              if (document.querySelector('dialog:modal')) throw Error('modal blocks the bank check')
+              return { paymentIntent: { id: clientSecret } }
+            },
+          })`,
+        }),
+      )
+      let polls = 0
+      await p.route(paymentsOrigin + '/v1/payments/**', (route) => {
+        const action = new URL(route.request().url()).pathname.split('/').pop()
+        const body = route.request().postDataJSON()
+        if (action === 'create' && body.method === 'bitcoin') {
+          assert.equal(body.amount, 3700)
+          polls = 0
+          return route.fulfill({
+            json: { id: 'coins', address: 'bcrt1qexample', amount: '0.00074000', seconds: 1800 },
+            headers: { 'Access-Control-Allow-Origin': base },
+          })
+        }
+        if (action === 'create') {
+          assert.deepEqual([body.method, body.amount], ['card', 3700])
+          assert.match((digest = body.voucher), /^[0-9a-f]{64}$/)
+        }
+        return route.fulfill({
+          json: {
+            config: { publishableKey: 'pk_test_example' },
+            create: { id: 'payment', clientSecret: 'secret' },
+            status: { state: polls++ ? 'ready' : 'pending' },
+          }[action],
+          headers: { 'Access-Control-Allow-Origin': base },
+        })
+      })
+    }
     await click('Add credit')
-    await p.getByLabel('Prepaid voucher').fill('example')
+    await p.getByLabel('Cash', { exact: true }).check()
+    await p.getByText('This is a preview with example details. Don’t send cash yet.').waitFor()
+    if (paymentsOrigin) {
+      await p.getByLabel('Card', { exact: true }).check()
+      const sum = p.getByLabel('Amount in US dollars')
+      await sum.fill('2501')
+      await p.getByText('Enter $5 to $2,500').waitFor()
+      assert.ok(await p.getByRole('button', { name: 'Enter an amount' }).isDisabled())
+      await sum.fill('37')
+      const redeemed = p.waitForRequest(walletOrigin + prefix + 'vouchers/redeem')
+      await click('Pay $37.00')
+      const code = (await redeemed).postDataJSON().voucher
+      assert.match(code, /^([A-Z2-9]{4}-){5}[A-Z2-9]{4}$/)
+      // The wallet service derives the same digest from the code.
+      const { createHash } = await import('node:crypto')
+      const plain = 'gulovar.voucher.v1\0' + code.replaceAll('-', '')
+      assert.equal(createHash('sha256').update(plain).digest('hex'), digest)
+      // The wallet's reply decides what was added, not what was typed.
+      await p.getByText('$5.00 added', { exact: true }).waitFor()
+      assert.equal(await p.locator('dialog:modal').count(), 1)
+      // A paid wallet has to show what comes next.
+      await click('Start with Gulovar')
+      await p.locator('dialog').getByText('gulovar auth login', { exact: true }).waitFor()
+      await click('Back to wallet')
+      await click('Add credit')
+    }
+    if (paymentsOrigin) {
+      await p.getByLabel('Bitcoin', { exact: true }).check()
+      await p.getByLabel('Amount in US dollars').fill('37')
+      await click('I saved it, continue')
+      await p.locator('a[href="bitcoin:bcrt1qexample?amount=0.00074000"]').waitFor()
+      // An open payment survives a look at another method.
+      await p.getByLabel('Cash', { exact: true }).check()
+      const redeemed = p.waitForRequest(walletOrigin + prefix + 'vouchers/redeem')
+      await p.getByLabel('Bitcoin', { exact: true }).check()
+      await redeemed
+      await click('Done')
+      await click('Add credit')
+    }
+    await p.getByLabel('Voucher', { exact: true }).check()
+    await p.getByLabel('Voucher code').fill('example')
     await click('Redeem voucher')
+    await click('Done')
     await p.getByText('$5.00', { exact: true }).waitFor()
+    await click('Start with Gulovar')
+    await p.getByLabel('Editor or app').check()
+    await p.locator('dialog').getByText('gulovar api-key', { exact: true }).waitFor()
+    await click('Back to wallet')
     await click('Lock wallet')
     await click('Unlock wallet')
     await p.getByLabel('Secret access code').fill('TEST-CODE')
@@ -249,8 +372,7 @@ try {
     await click('Unlock wallet')
     await click('Explore a sample wallet')
   }
-  await click('API key')
-  await click('Show API key')
+  await click('Wallet settings')
   await click('End all API keys')
   await click('Yes, revoke')
   await click('Wallet settings')

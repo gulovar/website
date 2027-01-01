@@ -13,6 +13,17 @@ export function Brand() {
   )
 }
 
+// A long code in groups, so it is easy to read and compare.
+export function Code({ value }: { value: string }) {
+  return (
+    <code className="code">
+      {value.match(/[^-]+-?/g)?.map((group, i) => (
+        <span key={i}>{group}</span>
+      ))}
+    </code>
+  )
+}
+
 export function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }) {
   const [state, set] = useState('')
   useEffect(() => {

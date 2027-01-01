@@ -4,7 +4,12 @@ import { createHash } from 'node:crypto'
 import { dirname } from 'node:path'
 
 const shared = {
-  define: { 'import.meta.env.VITE_WALLET_ORIGIN': JSON.stringify(process.env.VITE_WALLET_ORIGIN || '') },
+  define: Object.fromEntries(
+    ['VITE_WALLET_ORIGIN', 'VITE_PAYMENTS_ORIGIN'].map((name) => [
+      'import.meta.env.' + name,
+      JSON.stringify(process.env[name] || ''),
+    ]),
+  ),
   configFile: false,
   mode: 'pages',
   envDir: false,
@@ -50,6 +55,7 @@ for (const name of [
   'gulovar-icon.svg',
   'sentinel.svg',
   'sentinel.webp',
+  'credit.webp',
   'social/gulovar-1200x630.png',
   'mascot/mail.webp',
   'mascot/detective.webp',
