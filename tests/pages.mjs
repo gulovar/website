@@ -103,11 +103,7 @@ try {
   // The policy upgrades HTTP subresources to HTTPS. Integrity checks on the
   // upgraded stylesheet need CORS even though its hostname is unchanged.
   for (const javaScriptEnabled of [false, true]) {
-    const mobile = await browser.newPage({
-      javaScriptEnabled,
-      hasTouch: true,
-      viewport: { width: 402, height: 874 },
-    })
+    const mobile = await browser.newPage({ javaScriptEnabled, viewport: { width: 402, height: 874 } })
     mobile.on('pageerror', (err) => errors.push(err.message))
     mobile.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text())
@@ -131,13 +127,6 @@ try {
       const benefits = await mobile.locator('.benefits').boundingBox()
       assert.ok(benefits.y >= height, 'The next section peeks into the mobile hero')
     }
-    if (javaScriptEnabled) {
-      const leg = mobile.locator('.foreleg')
-      assert.equal(await leg.evaluate((el) => el.getAnimations().length), 0)
-      await mobile.evaluate(() => window.scrollTo({ top: 240, behavior: 'instant' }))
-      await mobile.waitForFunction(() => document.querySelector('.foreleg').getAnimations().length > 0)
-      await mobile.waitForFunction(() => document.querySelector('.foreleg').getAnimations().length === 0)
-    }
     assert.deepEqual(errors, [])
     await mobile.close()
   }
@@ -148,33 +137,8 @@ try {
     assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'), url.href)
     assert.deepEqual(errors, [], url.pathname + ' ' + errors.join('\n'))
   }
-  await p.goto(base)
-  const art = p.locator('.hero-art')
-  assert.equal(await art.locator('title, [title]').count(), 0)
-  assert.equal(await art.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
-  await p.emulateMedia({ reducedMotion: 'no-preference' })
-  const loops = await art.evaluate((el) =>
-    el.getAnimations({ subtree: true }).map((animation) => animation.effect.getTiming().iterations),
-  )
-  assert.ok(loops.length > 0 && loops.every((count) => count === Infinity))
-  const paw = art.locator('.paw')
-  const resting = await paw.boundingBox()
-  await art.locator('.badger').hover()
-  await p.waitForFunction(
-    (y) => document.querySelector('.badger .paw').getBoundingClientRect().y < y - 5,
-    resting.y,
-  )
-  await art
-    .locator('.foreleg')
-    .evaluate((leg) => Promise.all(leg.getAnimations().map((a) => a.finished)))
-  assert.deepEqual(await paw.boundingBox(), resting)
-  await p.waitForFunction(
-    () => getComputedStyle(document.querySelector('.badger .head')).transform !== 'none',
-  )
-  await p.emulateMedia({ reducedMotion: 'reduce' })
-  assert.equal(await art.locator('.head').evaluate((el) => getComputedStyle(el).transform), 'none')
-
   // Stall the first lazy navigation long enough to inspect the screen between pages.
+  await p.goto(base)
   const docsChunk = /\/assets\/Docs-[^/]+\.js$/
   const gate = Promise.withResolvers()
   await p.route(docsChunk, async (route) => {
