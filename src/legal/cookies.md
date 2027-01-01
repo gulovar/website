@@ -1,6 +1,6 @@
 # Cookies
 
-This site sets no cookies, which is why you haven’t seen a cookie banner. Last updated 30 December 2026.
+This site sets no cookies, which is why you haven’t seen a cookie banner. Last updated 1 January 2027.
 
 ## What stays in your browser
 
@@ -10,7 +10,7 @@ When you pick a model in the documentation, your browser can remember that choic
 
 ## Other sites
 
-Fonts, images, and scripts come from this site. We load no analytics, advertising, or social media content. Links to other sites, such as model cards on Hugging Face, take you to pages with their own cookies and policies.
+Fonts, images, and scripts come from this site. The one exception is Stripe’s script, which loads only if you choose to pay by card or Apple Pay. Stripe may then store its own data in your browser. We load no analytics, advertising, or social media content. Links to other sites, such as model cards on Hugging Face, take you to pages with their own cookies and policies.
 
 ## If this changes
 

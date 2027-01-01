@@ -1,6 +1,6 @@
 # Privacy policy
 
-This policy describes the personal data Gulovar processes, why, and for how long. Last updated 30 December 2026.
+This policy describes the personal data Gulovar processes, why, and for how long. Last updated 1 January 2027.
 
 ## Who is responsible
 
@@ -37,7 +37,7 @@ Depending on the method you choose, a card processor or a Bitcoin payment server
 
 Unfinished wallet setups and wallet sessions expire after 15 minutes, and API keys after one hour. These records are held in memory only.
 
-We also count failed authentication attempts per wallet for one minute. This protects wallets against guessing, which is our legitimate interest and yours (article 6(1)(f)).
+We also count failed authentication attempts per wallet for one day. This protects wallets against guessing, which is our legitimate interest and yours (article 6(1)(f)).
 
 ## IP addresses
 

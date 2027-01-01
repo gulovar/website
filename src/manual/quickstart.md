@@ -12,7 +12,7 @@ The [Gulovar CLI repository](https://github.com/gulovar/cli) contains the source
 
 ## Step 3: Sign in
 
-The Gulovar CLI uses `{{base}}` by default. Sign in from your terminal. This documentation site never asks for your access code.
+The Gulovar CLI uses `{{base}}` by default. Sign in from your terminal. Enter your access code only on https://gulovar.com or in the `gulovar` command. Check the address first.
 
 ```sh
 gulovar auth login

@@ -1,6 +1,6 @@
 # Credit and pricing
 
-The public site shows sample prices. It does not take payments.
+The public site shows sample prices. You can only pay on it once wallets are open.
 
 ## Save your voucher
 
