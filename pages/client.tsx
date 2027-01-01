@@ -11,7 +11,9 @@ if (location.protocol === 'http:' && location.hostname === new URL(origin).hostn
   const secure = new URL(location.href)
   secure.protocol = 'https:'
   location.replace(secure.href)
-} else {
+} else if (window.top === window.self) {
+  // In another site's frame the page stays plain text, so that nobody can
+  // lay something over the wallet.
   hydrateRoot(
     document,
     <BrowserRouter>
